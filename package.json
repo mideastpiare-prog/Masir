@@ -1,0 +1,13 @@
+{
+  "name": "masir",
+  "version": "1.0.0",
+  "private": true,
+  "description": "مسیر - همراه روزانه برای خودسازی",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

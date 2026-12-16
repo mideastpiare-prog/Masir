@@ -1,0 +1,8 @@
+{
+  "appId": "app.masir.mobile",
+  "appName": "مسیر",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f6f0e4"
+  }
+}
