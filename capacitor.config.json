@@ -4,5 +4,11 @@
   "webDir": "www",
   "android": {
     "backgroundColor": "#f6f0e4"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_masir",
+      "iconColor": "#1F4D36"
+    }
   }
 }
