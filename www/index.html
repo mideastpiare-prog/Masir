@@ -31,13 +31,7 @@ body{background:#8d9a92;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink)
 .chk .o{width:24px;height:24px;border-radius:50%;border:1.6px solid #b9b9a8;flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
 .chk.d .o{background:var(--g);border-color:var(--g)}
 .chk .lb{flex:1}
-/* splash */
-#splash{background:radial-gradient(120% 80% at 70% 20%,#25563e,#0c271c 70%);color:#fff;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:0}
 .moon{position:absolute;top:19%;left:22%;width:42px;height:42px;border-radius:50%;box-shadow:-9px 4px 0 0 #f2e4b4;transform:rotate(-20deg)}
-#splash h1{font:700 78px "Aref Ruqaa",serif;margin:0;color:#f6efdc}
-#splash p{margin:6px 0 0;font-size:14px;color:#cfe0d3}
-#splash svg{position:absolute;bottom:0;left:0;width:100%}
-.hbar{position:absolute;bottom:14px;width:90px;height:4px;border-radius:4px;background:#fffa}
 /* home */
 .ring{position:relative;width:190px;height:190px;margin:6px auto 12px}
 .ring svg{transform:rotate(-90deg)}
@@ -78,8 +72,6 @@ textarea{width:100%;height:120px;border:1px solid var(--line);background:#fffaf0
 .chk>svg{font-size:22px;color:var(--g)}
 .art{display:block;margin:0 auto;height:auto;pointer-events:none;user-select:none}
 #tark,#quran,#hesab{background:linear-gradient(#f8f2e6,#f1e9d9)}
-#splash{justify-content:center;padding-top:0}
-#splash h1{text-shadow:0 2px 18px #000a}#splash p{text-shadow:0 1px 8px #000b}
 .arch{overflow:hidden}
 
 .ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-size:1.15em;line-height:1;display:inline-block;vertical-align:-.2em;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;direction:ltr;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga'}
@@ -167,7 +159,7 @@ input[type=range]{width:100%;accent-color:#1f4d36}
 <div id="sw"></div>
 <div id="app">
 
-<section class="scr on" id="home" data-t="1"><section class="scr" id="home" data-t="1">
+<section class="scr on" id="home" data-t="1">
   <div class="top"><button class="ic" data-go="more"><span class="ms">settings</span></button><button class="ic" data-go="remind"><span class="ms">notifications</span></button></div>
   <div style="text-align:right;margin:-6px 0 4px"><b style="font-size:22px">سلام</b><div style="font-size:13px;color:var(--mut)">امروز هم فرصتی دوباره است...</div></div>
   <div class="ring">
@@ -253,6 +245,14 @@ input[type=range]{width:100%;accent-color:#1f4d36}
   <button class="row" data-about><span><span class="ms">info</span></span>درباره برنامه</button>
 </section>
 
+<section class="scr" id="explore" data-t="5">
+  <div class="top"><h2>کاوش</h2></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:var(--mut)">
+    <span class="ms" style="font-size:56px;opacity:.55">travel_explore</span>
+    <b style="font-size:18px;color:var(--ink)">بزودی</b>
+  </div>
+</section>
+
 <section class="scr" id="reader" data-t="-1">
   <div class="rtop"><button class="ic" data-back>→</button><div class="rt"><b id="rsu"></b><span id="rinfo"></span></div><button class="ic" id="rset"><span class="ms">tune</span></button></div>
   <div id="rbody"></div>
@@ -298,6 +298,7 @@ input[type=range]{width:100%;accent-color:#1f4d36}
   <button data-go="home"><span class="ms">home</span>خانه</button>
   <button data-go="daily"><span class="ms">explore</span>برنامه‌ها</button>
   <button data-go="quran"><span class="ms">menu_book</span>مطالعه</button>
+  <button data-go="explore"><span class="ms">travel_explore</span>کاوش</button>
   <button data-go="more"><span class="ms">menu</span>بیشتر</button>
 </nav>
 <div id="sbg"><div id="sheet"></div></div>
@@ -316,7 +317,7 @@ if(S.v!=2){S.v=2;S.checks=ZC();S.clean=0;S.cl="";S.chd=0;S.chl="";S.hist={};S.cd
 S.hist=S.hist||{};S.checks=S.checks||ZC();
 if(S.cd&&S.cd!=dk()){var _n=0;for(var _k in S.checks)if(S.checks[_k])_n++;S.hist[S.cd]=_n;S.checks=ZC()}S.cd=dk();
 function save(){try{localStorage.setItem("masir",JSON.stringify(S))}catch(e){}}
-var names={home:"خانه",daily:"برنامه روزانه",chella:"چله‌نشینی",tark:"ترک گناه",quran:"قرآن",hesab:"محاسبه نفس",more:"بیشتر"};
+var names={home:"خانه",daily:"برنامه روزانه",explore:"کاوش",chella:"چله‌نشینی",tark:"ترک گناه",quran:"قرآن",hesab:"محاسبه نفس",more:"بیشتر"};
 var app=document.getElementById("app"),tabs=document.getElementById("tabs");
 var NAV=[];
 function go(id,back){
@@ -338,7 +339,7 @@ function goBack(){
   if(bg&&bg.style.display=="flex"){closeSheetG();return true}
   if(NAV.length>1){NAV.pop();go(NAV[NAV.length-1],true);return true}
   var c=NAV[0];
-  if(c&&c!="home"&&c!="splash"){NAV=["home"];go("home",true);return true}
+  if(c&&c!="home"){NAV=["home"];go("home",true);return true}
   return false;
 }
 (function(){var A=CAP.App;if(A&&A.addListener)A.addListener("backButton",function(){if(!goBack()){try{A.exitApp()}catch(e){}}})})();

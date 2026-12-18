@@ -36,8 +36,28 @@ jobs:
           python3 tools/make_sounds.py $RES/raw
           ls -l $RES/raw
 
-      - name: Generate app icon and splash
+      - name: Generate app icon
         run: npx @capacitor/assets generate --android
+
+      - name: Remove native splash screen
+        run: |
+          RES=android/app/src/main/res
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          # theme without the Capacitor launch splash
+          sed -i 's#@style/AppTheme.NoActionBarLaunch#@style/AppTheme.NoSplash#' $MANIFEST
+          sed -i 's#</resources>#    <style name="AppTheme.NoSplash" parent="AppTheme.NoActionBar"></style>\n</resources>#' $RES/values/styles.xml
+          # Android 12+: make the system splash plain background, no icon
+          mkdir -p $RES/values-v31
+          cat > $RES/values-v31/styles.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoSplash" parent="AppTheme.NoActionBar">
+                  <item name="android:windowSplashScreenBackground">#F6F0E4</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+              </style>
+          </resources>
+          EOF
+          grep -n "NoSplash" $MANIFEST $RES/values/styles.xml
 
       - name: Add permissions (location, notifications, exact alarms)
         run: |
@@ -53,10 +73,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Masir313.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Masir313
-          path: android/app/build/outputs/apk/debug/Masir313.apk
+          name: Masir-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
