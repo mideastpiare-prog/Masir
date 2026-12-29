@@ -77,14 +77,29 @@ jobs:
       - name: Sync web assets
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+
+      - name: Sign with the permanent key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::Secrets KEYSTORE_B64 and KEYSTORE_PASS are not set"; exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/masir.p12"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks "$RUNNER_TEMP/masir.p12" --ks-type PKCS12 --ks-key-alias masir --ks-pass env:KEYSTORE_PASS --out Masir.apk aligned.apk
+          $BT/apksigner verify --print-certs Masir.apk
+          rm "$RUNNER_TEMP/masir.p12"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Masir-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Masir.apk

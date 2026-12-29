@@ -1,2 +1,5 @@
 node_modules/
 android/
+
+*.p12
+KEYSTORE_*.txt
