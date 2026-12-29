@@ -38,7 +38,9 @@ public class LockPlugin extends Plugin {
 
     @PluginMethod
     public void unlock(PluginCall call) {
+        final boolean bioOnly = Boolean.TRUE.equals(call.getBoolean("bioOnly", false));
         if (Build.VERSION.SDK_INT < 29) {
+            if (bioOnly) { done(call, false); return; }
             @SuppressWarnings("deprecation")
             Intent i = keyguard().createConfirmDeviceCredentialIntent("مسیر", "برای ورود تأیید کنید");
             if (i == null) done(call, false);
@@ -49,7 +51,9 @@ public class LockPlugin extends Plugin {
             BiometricPrompt.Builder b = new BiometricPrompt.Builder(getContext())
                     .setTitle("مسیر")
                     .setSubtitle("برای ورود تأیید کنید");
-            if (Build.VERSION.SDK_INT >= 30) {
+            if (bioOnly) {
+                b.setNegativeButton("ورود با رمز", getContext().getMainExecutor(), (d, w) -> done(call, false));
+            } else if (Build.VERSION.SDK_INT >= 30) {
                 b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK
                         | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
             } else {

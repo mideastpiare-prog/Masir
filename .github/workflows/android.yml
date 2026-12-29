@@ -31,7 +31,7 @@ jobs:
           JAVA_DIR=android/app/src/main/java/app/masir/mobile
           RES=android/app/src/main/res
           mkdir -p $JAVA_DIR $RES/raw $RES/drawable
-          cp native/MainActivity.java native/SoundPickerPlugin.java native/DownloaderPlugin.java native/BarsPlugin.java native/OfflinePlugin.java native/DataPlugin.java native/LockPlugin.java $JAVA_DIR/
+          cp native/MainActivity.java native/SoundPickerPlugin.java native/DownloaderPlugin.java native/BarsPlugin.java native/OfflinePlugin.java native/DataPlugin.java native/LockPlugin.java native/PlayerPlugin.java native/PlayerService.java $JAVA_DIR/
           cp native/ic_stat_masir.xml $RES/drawable/
           python3 tools/make_sounds.py $RES/raw
           ls -l $RES/raw
@@ -65,11 +65,14 @@ jobs:
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />#' $MANIFEST
           grep -n "permission" $MANIFEST
 
+      - name: Register the background player
+        run: python3 tools/patch_manifest.py
+
       - name: Set app version
         run: |
           GRADLE=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 23/; s/versionName "1.0"/versionName "1.23.0"/' $GRADLE
-          grep -n 'versionName "1.23.0"' $GRADLE
+          sed -i 's/versionCode 1$/versionCode 25/; s/versionName "1.0"/versionName "1.25.0"/' $GRADLE
+          grep -n 'versionName "1.25.0"' $GRADLE
 
       - name: Bundle fonts for offline use
         run: python3 tools/vendor_fonts.py
