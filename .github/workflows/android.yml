@@ -71,8 +71,8 @@ jobs:
       - name: Set app version
         run: |
           GRADLE=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 25/; s/versionName "1.0"/versionName "1.25.0"/' $GRADLE
-          grep -n 'versionName "1.25.0"' $GRADLE
+          sed -i 's/versionCode 1$/versionCode 26/; s/versionName "1.0"/versionName "1.26.0"/' $GRADLE
+          grep -n 'versionName "1.26.0"' $GRADLE
 
       - name: Bundle fonts for offline use
         run: python3 tools/vendor_fonts.py

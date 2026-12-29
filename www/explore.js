@@ -270,7 +270,7 @@ $('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;fil
 $('xform').onsubmit=function(e){e.preventDefault();query=$('xq').value.replace(/[^\p{L}\p{M}\p{N} \u200c]/gu,' ').trim();$('xq').blur();shut();if(filter=='liked')$('chips').querySelector('button').click();else draw()};
 var started=false;
 document.addEventListener('masir-key',function(){if(started)draw()});
-function watch(){var on=$('explore').classList.contains('on');$('app').classList.toggle('black',on);var B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.Bars;if(B)B.dark({on:on});if(on&&!started){started=true;if(navigator.onLine===false&&Object.keys(likes).length)$('chips').querySelector('[data-f=liked]').click();else draw()}
+function watch(){var on=$('explore').classList.contains('on');$('app').classList.toggle('black',on);if(on&&!started){started=true;if(navigator.onLine===false&&Object.keys(likes).length)$('chips').querySelector('[data-f=liked]').click();else draw()}
   else if(on&&cur!==null){feed.scrollTop=cur*feed.clientHeight;icon();var c=card();if(c)c.classList.toggle('playing',!au.paused)}
   mini()}
 new MutationObserver(watch).observe($('explore'),{attributes:true,attributeFilter:['class']});
