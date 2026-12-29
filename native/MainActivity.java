@@ -15,6 +15,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LockPlugin.class);
         registerPlugin(PlayerPlugin.class);
         super.onCreate(savedInstanceState);
+        // رنگ نوار بالا از همان لحظه‌ی اول، پیش از بارگذاری صفحه
+        boolean night = (getResources().getConfiguration().uiMode & 48) == 32;
+        int bar = android.graphics.Color.parseColor(night ? "#111813" : "#F7F2E7");
+        getWindow().setStatusBarColor(bar);
+        getWindow().getDecorView().setBackgroundColor(bar);
+        androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!night);
         // برنامه کش وب نگه نمی‌دارد؛ فقط صوت‌های ذخیره‌شده روی گوشی می‌مانند
         getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
         getBridge().getWebView().clearCache(true);

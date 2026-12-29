@@ -1,9 +1,9 @@
 (function(){
 /* نوارهای گوشی با هر صفحه هماهنگ می‌شوند */
 var lastBars='';
-function bars(){
+function bars(next){
   var B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.Bars;
-  var sc=document.querySelector('.scr.on');if(!B||!sc)return;
+  var sc=typeof next=='string'?document.getElementById(next):document.querySelector('.scr.on');if(!B||!sc)return;
   var id=sc.id,night=document.documentElement.classList.contains('night');
   var o=night?{top:'#111813',bottom:'#111813',darkTop:true,darkBottom:true}:{top:'#F7F2E7',bottom:'#FEFAEF',darkTop:false,darkBottom:false};
   if(id=='daily'){o.top='#1C4A34';o.darkTop=true}
@@ -11,7 +11,8 @@ function bars(){
   if(id=='explore')o={top:'#000000',bottom:'#000000',darkTop:true,darkBottom:true};
   var k=JSON.stringify(o);if(k!==lastBars){lastBars=k;B.tint(o)}
 }
-var mo=new MutationObserver(bars);
+window.msBars=bars;
+var mo=new MutationObserver(function(){bars()});
 [].forEach.call(document.querySelectorAll('.scr'),function(x){mo.observe(x,{attributes:true,attributeFilter:['class']})});
 mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){lastBars='';bars()}});
