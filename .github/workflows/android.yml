@@ -31,7 +31,7 @@ jobs:
           JAVA_DIR=android/app/src/main/java/app/masir/mobile
           RES=android/app/src/main/res
           mkdir -p $JAVA_DIR $RES/raw $RES/drawable
-          cp native/MainActivity.java native/SoundPickerPlugin.java $JAVA_DIR/
+          cp native/MainActivity.java native/SoundPickerPlugin.java native/DownloaderPlugin.java $JAVA_DIR/
           cp native/ic_stat_masir.xml $RES/drawable/
           python3 tools/make_sounds.py $RES/raw
           ls -l $RES/raw
