@@ -1,4 +1,9 @@
 (function(){
+var rd=document.getElementById('reader'),was=false;
+new MutationObserver(function(){
+  var on=rd.classList.contains('on'),B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.Bars;
+  if(on!==was){was=on;if(B)B.reader({on:on})}
+}).observe(rd,{attributes:true,attributeFilter:['class']});
 var $=function(i){return document.getElementById(i)};
 function size(n){var m=n/1048576;return (m>=1024?(m/1024).toFixed(2)+' گیگابایت':m.toFixed(1)+' مگابایت').replace(/\d/g,function(d){return'۰۱۲۳۴۵۶۷۸۹'[d]})}
 function show(h){$('sheet').innerHTML='<div class="sht">داده‌ها</div>'+h;$('sbg').style.display='flex';setTimeout(function(){$('sheet').classList.add('on')},20)}

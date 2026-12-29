@@ -223,6 +223,18 @@ html.night #nperm{color:#e59a86!important}
 #quran .mid>.art{flex:0 1 290px;min-height:0;max-width:80%;object-fit:contain}
 #quran .mid>.bar{align-self:stretch}
 </style>
+<style>#reader{padding-top:0}#reader .rtop{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}</style>
+<style>
+.qsv{display:flex;justify-content:flex-end;padding:8px 10px;border-top:1px solid #e3e4e8}
+.qsv button{display:flex;align-items:center;gap:6px;border:1px solid #3b5998;border-radius:99px;background:none;color:#3b5998;padding:7px 18px;font:14px Vazirmatn,sans-serif}
+.qsv .ms{font-size:20px}.qsv b{font-weight:700}
+.qsv button.on{background:#3b5998;color:#fff}.qsv .on .ms{font-variation-settings:'FILL' 1}
+#reader,#reader .rbot{background:#dcdee3}
+#reader .rbot .pgb{background:#3b5998;color:#fff}#reader .rbot .ic{color:#3b5998}
+#reader.dk,#reader.dk .rbot{background:#111}
+#reader.dk .qsv{border-color:#333}#reader.dk .qsv button:not(.on){color:#9fb4e8;border-color:#9fb4e8}
+#reader.dk .qsv button.on *{color:#fff}
+</style>
 </head>
 <body>
 <div id="sw"></div>
@@ -298,7 +310,7 @@ html.night #nperm{color:#e59a86!important}
   <div class="top"><h2>قرآن</h2><button class="ic" data-back>→</button></div>
   <button id="readon"><small>ادامه مطالعه</small><b id="qlast"></b><span id="qpage"></span><span class="bar"><i id="qbar" style="width:0%"></i></span><span><span id="left"></span> جزء باقی مانده</span></button>
   <input id="qs" type="search" placeholder="جستجوی سوره">
-  <div class="tb" id="qtabs"><button class="opt on" data-q="s">سوره‌ها</button><button class="opt" data-q="j">جزءها</button><button class="opt" data-q="b">نشانه‌ها</button></div>
+  <div class="tb" id="qtabs"><button class="opt on" data-q="s">سوره‌ها</button><button class="opt" data-q="j">جزءها</button><button class="opt" data-q="b">ذخیره‌شده‌ها</button></div>
   <div id="qlist"></div>
 </section>
 
@@ -472,25 +484,21 @@ async function show(p,dir,at){
   await ready;p=Math.max(1,Math.min(604,p));if(!Q.v2){Q.v2=1;Q.inl=1}
   var i0=at!=null?at:M.p[p-1],s=SU[i0],tr=await getTr(Q.tr),a=M.s[s][2],e=a+M.s[s][1],h='';
   cur=Q.page=pageOf(i0);save();
-  for(var i=a;i<e;i++)h+='<div class="qi" data-i="'+i+'"><div class="qh">سوره '+M.s[s][0]+' : '+F(AY[i])+'</div><div class="qc">'+(i==a&&s!=0&&s!=8?'<div class="bs qt">'+M.b+'</div>':'')+'<div class="qt qa">'+AR[i]+(M.sj.indexOf(i)>-1?' ۩':'')+'</div>'+(Q.inl?'<div class="tr">'+tr[i]+'</div>':'')+'<div class="qb">'+btn('share','share')+btn('note','chat_bubble',Q.nt&&Q.nt[i])+btn('bk','star',Q.bm.indexOf(i)>-1)+btn('play','volume_up')+'</div></div></div>';
+  for(var i=a;i<e;i++)h+='<div class="qi" data-i="'+i+'"><div class="qh">سوره '+M.s[s][0]+' : '+F(AY[i])+'</div><div class="qc">'+(i==a&&s!=0&&s!=8?'<div class="bs qt">'+M.b+'</div>':'')+'<div class="qt qa">'+AR[i]+(M.sj.indexOf(i)>-1?' ۩':'')+'</div>'+(Q.inl?'<div class="tr">'+tr[i]+'</div>':'')+'<div class="qsv">'+svb(Q.bm.indexOf(i)>-1)+'</div></div></div>';
   var b=$('rbody');b.innerHTML=h;b.style.setProperty('--fs',Q.fs+'px');b.scrollTop=0;
   $('rsu').textContent=F(s+1)+'. سوره '+M.s[s][0];info(i0);
   if(i0>a)requestAnimationFrame(function(){b.querySelector('[data-i="'+i0+'"]').scrollIntoView()});
 }
-function btn(k,ic,on){return '<button data-b="'+k+'"'+(on?' class="on"':'')+'><span class="ms">'+ic+'</span></button>'}
+function svb(on){return '<button'+(on?' class="on"':'')+'><span class="ms">bookmark</span><b>'+(on?'ذخیره شد':'ذخیره')+'</b></button>'}
 function info(i){var p=pageOf(i);$('rinfo').textContent='جزء '+F(juzOf(i))+'، صفحه '+F(p);$('rpg').textContent=F(p);$('rpb').style.width=(p/604*100)+'%'}
 function sura(d){var i=M.p[cur-1],b=$('rbody').querySelector('.qi');var s=(b?SU[+b.dataset.i]:SU[i])+d;if(s>=0&&s<114)show(pageOf(M.s[s][2]),0,M.s[s][2])}
 /* صفحه‌ی خوانده‌شده از آیه‌ی بالای صفحه حساب می‌شود */
-$('rbody').addEventListener('scroll',function(){clearTimeout(tmr);tmr=setTimeout(function(){
-  var b=$('rbody'),top=b.getBoundingClientRect().top,el=[].find.call(b.children,function(x){return x.getBoundingClientRect().bottom>top+60});if(!el)return;
-  var i=+el.dataset.i,p=pageOf(i);cur=Q.page=p;info(i);if(Q.read.indexOf(p)<0)Q.read.push(p);save();qprog()},900)},{passive:true});
-var au=new Audio(),playing=null;
-function pad(n){return('00'+n).slice(-3)}
-function listen(i,b){
-  var same=playing==b&&!au.paused;au.pause();if(playing)playing.classList.remove('on');if(same)return;
-  playing=b;b.classList.add('on');au.src='https://everyayah.com/data/Alafasy_64kbps/'+pad(SU[i]+1)+pad(AY[i])+'.mp3';
-  au.onended=function(){b.classList.remove('on')};au.onerror=function(){b.classList.remove('on')};au.play().catch(function(){b.classList.remove('on')});
-}
+var raf=0;
+function topAyah(){var b=$('rbody'),top=b.getBoundingClientRect().top,el=[].find.call(b.children,function(x){return x.getBoundingClientRect().bottom>top+60});return el?+el.dataset.i:null}
+/* شماره‌ی صفحه همراه اسکرول فوراً عوض می‌شود؛ ذخیره بعد از توقف */
+$('rbody').addEventListener('scroll',function(){
+  if(!raf)raf=requestAnimationFrame(function(){raf=0;var i=topAyah();if(i===null)return;cur=Q.page=pageOf(i);info(i)});
+  clearTimeout(tmr);tmr=setTimeout(function(){if(Q.read.indexOf(cur)<0)Q.read.push(cur);save();qprog()},900)},{passive:true});
 function sheet(h){$('sheet').innerHTML=h;$('sbg').style.display='flex';requestAnimationFrame(function(){$('sheet').classList.add('on')})}
 function close(){$('sheet').classList.remove('on');setTimeout(function(){$('sbg').style.display='none'},250)}
 $('sbg').onclick=function(e){if(e.target==this)close()};
@@ -510,7 +518,7 @@ function qlist(){
   if(k||qt=='s')l=M.s.map(function(s,i){return norm(s[0]).indexOf(k)<0?'':row(s[2],F(i+1)+'. '+s[0],F(s[1])+' آیه')}).join('');
   else if(qt=='j')l=M.j.map(function(x,i){return row(x,'جزء '+F(i+1),M.s[SU[x]][0]+'، آیه '+F(AY[x]))}).join('');
   else l=Q.bm.map(function(i){return row(i,M.s[SU[i]][0]+'، آیه '+F(AY[i]),'صفحه '+F(pageOf(i)))}).join('');
-  $('qlist').innerHTML=l||'<div class="quote">'+(k?'سوره‌ای پیدا نشد.':'هنوز نشانه‌ای نگذاشته‌ای.')+'</div>';
+  $('qlist').innerHTML=l||'<div class="quote">'+(k?'سوره‌ای پیدا نشد.':'هنوز آیه‌ای ذخیره نکرده‌ای.')+'</div>';
 }
 $('qs').oninput=qlist;
 $('qtabs').onclick=function(e){var t=e.target.closest('[data-q]');if(!t)return;qt=t.dataset.q;$('qs').value='';this.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('on',b==t)});qlist()};
@@ -518,17 +526,16 @@ $('qlist').onclick=function(e){var t=e.target.closest('[data-v]');if(t)show(page
 $('sheet').onchange=function(e){if(e.target.id=='trsel'){Q.tr=e.target.value;save();show(cur)}};
 $('reader').classList.toggle('dk',!!Q.dk);
 function jump(t){
-  t=t||'s';var l='',tb=[['s','سوره‌ها'],['j','جزءها'],['b','نشانه‌ها']];
+  t=t||'s';var l='',tb=[['s','سوره‌ها'],['j','جزءها'],['b','ذخیره‌شده‌ها']];
   var row=function(i,x,y){return '<button class="opt" data-act="go" data-v="'+i+'">'+x+'<small>'+y+'</small></button>'};
   if(t=='s')l=M.s.map(function(s,i){return row(s[2],F(i+1)+'. '+s[0],F(s[1])+' آیه')}).join('');
   if(t=='j')l=M.j.map(function(x,i){return row(x,'جزء '+F(i+1),M.s[SU[x]][0]+'، آیه '+F(AY[x]))}).join('');
-  if(t=='b')l=Q.bm.length?Q.bm.map(function(i){return row(i,M.s[SU[i]][0]+'، آیه '+F(AY[i]),'صفحه '+F(pageOf(i)))}).join(''):'<div class="tr">هنوز نشانه‌ای نگذاشته‌ای. روی هر آیه بزن و «نشانه‌گذاری» را انتخاب کن.</div>';
+  if(t=='b')l=Q.bm.length?Q.bm.map(function(i){return row(i,M.s[SU[i]][0]+'، آیه '+F(AY[i]),'صفحه '+F(pageOf(i)))}).join(''):'<div class="tr">هنوز آیه‌ای ذخیره نکرده‌ای. دکمه‌ی «ذخیره» زیر هر آیه را بزن.</div>';
   sheet('<div class="sht">رفتن به</div><div class="fr"><input id="pgin" type="number" min="1" max="604" placeholder="شماره صفحه (۱ تا ۶۰۴)"><button class="opt" data-act="pg">برو</button></div><div class="tb">'+tb.map(function(x){return '<button class="opt'+(x[0]==t?' on':'')+'" data-act="tab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+l);
 }
 $('sheet').onclick=function(e){
   var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act,v=t.dataset.v,i=+t.dataset.i;
-  if(a=='nsave'){Q.nt=Q.nt||{};var x=$('ntx').value.trim();if(x)Q.nt[i]=x;else delete Q.nt[i];save();close();show(cur,0,i)}
-  else if(a=='bk'){var k=Q.bm.indexOf(i);if(k<0)Q.bm.push(i);else Q.bm.splice(k,1);save();close();show(cur)}
+  if(a=='bk'){var k=Q.bm.indexOf(i);if(k<0)Q.bm.push(i);else Q.bm.splice(k,1);save();close();show(cur)}
   else if(a=='cp'){getTr(Q.tr).then(function(tr){try{navigator.clipboard.writeText(AR[i]+'\n'+tr[i])}catch(x){}});close()}
   else if(a=='dk'){Q.dk=Q.dk?0:1;save();$('reader').classList.toggle('dk',!!Q.dk);settings()}
   else if(a=='fs'){Q.fs=Math.max(18,Math.min(44,Q.fs+ +v));save();settings();show(cur)}
@@ -538,11 +545,8 @@ $('sheet').onclick=function(e){
   else if(a=='pg'){var n=+$('pgin').value;if(n>0){close();show(n,1)}}
 };
 $('rbody').onclick=function(e){
-  var t=e.target.closest('[data-b]');if(!t)return;var i=+t.closest('.qi').dataset.i,k=t.dataset.b;
-  if(k=='play')listen(i,t);
-  else if(k=='bk'){var n=Q.bm.indexOf(i);if(n<0)Q.bm.push(i);else Q.bm.splice(n,1);t.classList.toggle('on',n<0);save()}
-  else if(k=='note')sheet('<div class="sht">یادداشت آیه '+F(AY[i])+'</div><textarea id="ntx" class="sin" rows="5"></textarea><button class="opt on" data-act="nsave" data-i="'+i+'">ذخیره</button>'),$('ntx').value=Q.nt&&Q.nt[i]||'';
-  else getTr(Q.tr).then(function(tr){var x=AR[i]+'\n'+tr[i];if(navigator.share)navigator.share({text:x}).catch(function(){});else navigator.clipboard.writeText(x)});
+  var t=e.target.closest('.qsv button');if(!t)return;var i=+t.closest('.qi').dataset.i,n=Q.bm.indexOf(i);
+  if(n<0)Q.bm.push(i);else Q.bm.splice(n,1);save();t.parentNode.innerHTML=svb(n<0);qlist();
 };
 var tx,ty;$('rbody').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $('rbody').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<60)sura(dx>0?1:-1)},{passive:true});
