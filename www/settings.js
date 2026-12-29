@@ -1,19 +1,9 @@
 (function(){
 var $=function(i){return document.getElementById(i)};
-var TYPES={maddahi:'مداحی',dua:'دعا',all:'همه'};
-var IADEF={id:'ia',kind:'ia',name:'archive.org (مداحی و دعا)',on:true};
-var DEF=[IADEF,{id:'kashoob',kind:'kashoob',name:'کاشوب (مداحی، با توکن)',on:true}];
-if(window.REELS_URL)DEF.push({id:'own',kind:'json',name:'سرور من',url:window.REELS_URL,type:'all',on:true});
 function get(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var list=(get('masir_sources',null)||JSON.parse(JSON.stringify(DEF))).filter(function(s){return(s.kind=='ia'||s.kind=='kashoob'||s.kind=='json')&&s.type!='nasheed'});
-if(!get('masir_ia_back',0)){if(!list.some(function(s){return s.id=='ia'}))list.unshift(IADEF);put('masir_ia_back',1);put('masir_sources',list)}
-function token(){return get('masir_kashoob','')||window.KASHOOB_TOKEN||''}
-window.MasirSources={token:token,active:function(f){return list.filter(function(s){
-  if(!s.on)return false;
-  if(s.kind=='ia')return f=='maddahi'||f=='dua';
-  if(s.kind=='kashoob')return f=='maddahi'&&!!token();
-  return s.type==f||s.type=='all'})}};
+try{localStorage.removeItem('masir_sources');localStorage.removeItem('masir_ia_back')}catch(e){}
+window.MasirKey=function(){return get('masir_kashoob','')||window.KASHOOB_TOKEN||''};
 
 var mq=matchMedia('(prefers-color-scheme: dark)');
 function theme(){var t=get('masir_theme','auto');document.documentElement.classList.toggle('night',t=='dark'||(t=='auto'&&mq.matches))}
@@ -21,7 +11,6 @@ if(mq.addEventListener)mq.addEventListener('change',theme);
 theme();
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function changed(){put('masir_sources',list);document.dispatchEvent(new Event('masir-sources'));view()}
 /* فونت دلخواه قرآن: فایل آن در خود گوشی (IndexedDB) می‌ماند */
 var font='',fnote='',face=null;
 function db(mode,fn){return new Promise(function(ok,no){var r=indexedDB.open('masir_font',1);
@@ -46,13 +35,7 @@ function view(note){
    '<button class="opt'+(font?'':' on')+'" data-s="fdef">فونت پیش‌فرض (امیری)</button>'+
    (font?'<button class="opt on" data-s="none" dir="auto">'+esc(font)+'</button>':'')+
    '<button class="opt" data-s="fadd">افزودن فونت از گوشی (TTF، OTF، WOFF)</button><div class="qt" style="font-size:24px;text-align:center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>'+(fnote?'<div class="sl2t">'+fnote+'</div>':'')+
-   '</div><div class="sl2t">منابع کاوش</div><div class="grp">'+
-   (list.map(function(s,i){return'<div class="rr"><span class="lb">'+esc(s.name)+(s.kind=='json'?' <small>'+TYPES[s.type]+'</small>':'')+'</span><button class="sw2'+(s.on?' on':'')+'" data-s="on" data-v="'+i+'" aria-label="روشن یا خاموش"></button><button class="ic" data-s="del" data-v="'+i+'" aria-label="حذف"><span class="ms">delete</span></button></div>'}).join('')||'<div class="sl2t">منبعی نمانده است.</div>')+
-   '<button class="opt" data-s="reset">بازگردانی منابع پیش‌فرض</button>'+
-   '</div><div class="grp"><details'+(note?' open':'')+'><summary>تنظیمات پیشرفته</summary><div class="sl2t">افزودن منبع (فایل JSON با https)</div><input class="sin" id="sn" placeholder="نام منبع"><input class="sin" id="su" type="url" dir="ltr" placeholder="https://…/list.json"><select id="st">'+
-   Object.keys(TYPES).map(function(k){return'<option value="'+k+'">'+TYPES[k]+'</option>'}).join('')+'</select><button class="opt on" data-s="add">افزودن منبع</button>'+
-   (note?'<div class="sl2t">'+note+'</div>':'')+
-   '<div class="sl2t">توکن کاشوب</div><input class="sin" id="sk" dir="ltr" value="'+esc(get('masir_kashoob',''))+'" placeholder="اختیاری"><button class="opt" data-s="token">ذخیره‌ی توکن</button></details></div>';
+   '</div><div class="sl2t">توکن کاشوب</div><div class="grp"><input class="sin" id="sk" dir="ltr" value="'+esc(get('masir_kashoob',''))+'" placeholder="توکن"><button class="opt on" data-s="token">ذخیره‌ی توکن</button>'+(note?'<div class="sl2t">'+note+'</div>':'')+'</div>';
 }
 function open(){view();$('sbg').style.display='flex';setTimeout(function(){$('sheet').classList.add('on')},20)}
 $('sheet').addEventListener('click',function(e){
@@ -60,13 +43,7 @@ $('sheet').addEventListener('click',function(e){
   if(a=='theme'){put('masir_theme',v);theme();view()}
   else if(a=='fadd'){fnote='';pick.click()}
   else if(a=='fdef'){if(face)document.fonts.delete(face);face=null;font='';fnote='';document.documentElement.classList.remove('uq');db('readwrite',function(s){return s.delete('quran')}).catch(function(){});view()}
-  else if(a=='on'){list[v].on=!list[v].on;changed()}
-  else if(a=='del'){if(confirm('«'+list[v].name+'» حذف شود؟')){list.splice(v,1);changed()}}
-  else if(a=='reset'){list=JSON.parse(JSON.stringify(DEF)).concat(list.filter(function(s){return s.id.charAt(0)=='c'}));changed()}
-  else if(a=='token'){put('masir_kashoob',$('sk').value.trim());changed()}
-  else if(a=='add'){var n=$('sn').value.trim(),u=$('su').value.trim();
-    if(!n||!/^https:\/\/\S+$/.test(u)){view('نام و نشانی https را کامل وارد کنید.');$('sn').value=n;$('su').value=u;return}
-    list.push({id:'c'+Date.now(),kind:'json',name:n,url:u,type:$('st').value,on:true});changed()}
+  else if(a=='token'){put('masir_kashoob',$('sk').value.trim());document.dispatchEvent(new Event('masir-key'));view('ذخیره شد.')}
 });
 document.querySelectorAll('#more .top .ic,[data-settings]').forEach(function(b){b.onclick=open});
 })();

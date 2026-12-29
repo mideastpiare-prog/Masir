@@ -83,27 +83,14 @@ bar.onclick=function(e){var b=e.target.closest('button');if(!b)return;var t=b.da
   if(t=='filter')$('explore').classList.add('filters');
   else if(t=='down')document.querySelector('#tabs button').click();
   else document.querySelector('[data-settings]').click()};
+['https://api.majidapi.ir'].forEach(function(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l)});
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-var feed=$('feed'),au=new Audio(),nx=new Audio(),ni=null,muted=false,loop=false,list=[],cur=null,filter='maddahi',likes={},states={},busy=false,done=false,gen=0,query='';
+var feed=$('feed'),au=new Audio(),nx=new Audio(),ni=null,muted=false,loop=false,list=[],cur=null,filter='maddahi',likes={},page=1,busy=false,done=false,gen=0,query='';
 try{likes=JSON.parse(localStorage.getItem('masir_likes')||'{}')}catch(e){}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function mm(s){s=Math.floor(s||0);var h=s/3600|0,m=s/60%60|0;return F((h?h+':'+('0'+m).slice(-2):m)+':'+('0'+s%60).slice(-2))}
 function ms(n){return'<span class="ms">'+n+'</span>'}
 function J(u){var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);return fetch(u,{signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).finally(function(){clearTimeout(t)})}
-var IA='https://archive.org/';
-function find(t,st){
-  var base=t=='dua'?'(title:(دعا) OR title:(زیارت) OR title:(مناجات))':'(title:(مداحی) OR title:(نوحه) OR title:(روضه) OR subject:(مداحی))';
-  var q='mediatype:audio AND '+base+(query?' AND ('+query+')':'');
-  return J(IA+'advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=30&output=json&page='+st.page).then(function(x){st.page++;return x.response.docs});
-}
-function tracks(d,type){
-  return J(IA+'metadata/'+encodeURIComponent(d.identifier)).then(function(m){
-    var art=(m.files||[]).filter(function(f){return /\.(jpe?g|png)$/i.test(f.name)&&!/thumb|spectrogram|waveform/i.test(f.name)})[0];
-    var img=art?IA+'download/'+encodeURIComponent(d.identifier)+'/'+art.name.split('/').map(encodeURIComponent).join('/'):IA+'services/img/'+encodeURIComponent(d.identifier);
-    return(m.files||[]).filter(function(f){return /\.mp3$/i.test(f.name)&&f.private!='true'}).slice(0,5).map(function(f){
-      return{img:img,id:d.identifier+'/'+f.name,type:type,title:f.title||f.name.split('/').pop().replace(/\.mp3$/i,''),by:[].concat(f.creator||d.creator||d.title||'').join('، '),src:IA+'download/'+encodeURIComponent(d.identifier)+'/'+f.name.split('/').map(encodeURIComponent).join('/')}});
-  }).catch(function(){return[]});
-}
 /* شکل دقیق پاسخ کاشوب آزمایش نشده؛ کلیدهای رایج جست‌وجو می‌شوند */
 function deep(o,re){
   if(typeof o=='string')return re.test(o)?o:null;
@@ -116,48 +103,60 @@ function rows(o){
   return null;
 }
 var MP3=/^https?:\/\/\S+\.(mp3|m4a)(\?\S*)?$/i;
-function kashoob(p){return J('https://api.majidapi.ir/kashoob?'+p+'&token='+encodeURIComponent(MasirSources.token()))}
-function noheh(st){
-  return kashoob((query?'action=search&s='+encodeURIComponent(query):'action=newest')+'&page='+st.page).then(function(x){
-    var a=rows(x);st.page++;
-    if(!a){if(st.page==2)throw 0;st.done=true;return[]}
-    return Promise.all(a.slice(0,12).map(function(d){
-      var src=deep(d,MP3);
-      return(src?Promise.resolve(src):kashoob('action=details&id='+encodeURIComponent(d.id)).then(function(y){return deep(y,MP3)})).then(function(u){
-        var who=d.person||d.singer||d.artist||'';
-        return u?{img:deep(d,/^https:\/\/\S+\.(jpe?g|png|webp)(\?\S*)?$/i),id:'k'+d.id,type:'maddahi',title:d.title||d.name||'مداحی',by:who.name||who.title||(typeof who=='string'?who:''),src:u}:null}).catch(function(){return null});
-    })).then(function(r){r=r.filter(Boolean);if(!r.length)st.done=true;return r});
+function kashoob(p){return J('https://api.majidapi.ir/kashoob?'+p+'&token='+encodeURIComponent(MasirKey()))}
+function load_(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save_(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var urls=load_('masir_kurls',{}),IMG=/^https:\/\/\S+\.(jpe?g|png|webp)(\?\S*)?$/i;
+/* هر مداحی به محض رسیدن نشانی‌اش نمایش داده می‌شود؛ منتظر بقیه نمی‌ماند */
+function item(d){
+  var src=deep(d,MP3)||urls[d.id];
+  return(src?Promise.resolve(src):kashoob('action=details&id='+encodeURIComponent(d.id)).then(function(y){return deep(y,MP3)})).then(function(u){
+    if(!u)return null;urls[d.id]=u;
+    var who=d.person||d.singer||d.artist||'';
+    return{img:deep(d,IMG),id:'k'+d.id,type:'maddahi',title:d.title||d.name||'مداحی',by:who.name||who.title||(typeof who=='string'?who:''),src:u};
   });
 }
-function custom(src,st){
-  return J(src.url).then(function(x){
-    st.done=true;var q=query.toLowerCase();
-    return(Array.isArray(x)?x:[]).filter(function(r){return r&&/^https:/.test(r.src)&&(r.type||src.type)==filter&&(String(r.title)+' '+(r.by||'')).toLowerCase().indexOf(q)>-1})
-      .map(function(r){return{img:r.img,id:src.id+':'+(r.id||r.src),type:filter,title:r.title,by:r.by||'',src:r.src}});
+/* ترتیب تصادفی: هر بار یک صفحه‌ی اتفاقی، و مداحی‌های دیده‌شده تکرار نمی‌شوند */
+var seen=load_('masir_kseen',[]),used={},maxPage=40;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function pickPage(){
+  var free=[];for(var i=1;i<=maxPage;i++)if(!used[i])free.push(i);
+  if(!free.length)return 0;
+  var p=free[Math.random()*free.length|0];used[p]=1;return p;
+}
+function fetchMore(tries){
+  tries=tries||0;
+  var g=gen,q=query,p=q?page:pickPage(),n=0;
+  if(!p){done=true;return Promise.resolve()}
+  return kashoob((q?'action=search&s='+encodeURIComponent(q):'action=newest')+'&page='+p).then(function(x){
+    var a=rows(x);if(g!=gen)return;
+    if(!a){
+      if(p==1)throw 0;
+      if(q){done=true;return}
+      maxPage=p-1;return fetchMore(tries);
+    }
+    page++;
+    var fresh=q?a:a.filter(function(d){return seen.indexOf('k'+d.id)<0&&!list.some(function(r){return r.id=='k'+d.id})});
+    if(!fresh.length&&!q){
+      if(tries<4)return fetchMore(tries+1);
+      seen=[];fresh=a;
+    }
+    return Promise.all(shuffle(fresh.slice()).slice(0,12).map(function(d){
+      return item(d).then(function(r){if(!r||g!=gen)return;n++;add([r]);auto()}).catch(function(){});
+    })).then(function(){
+      if(g!=gen)return;if(!n&&q)done=true;
+      var k=Object.keys(urls);k.slice(0,-200).forEach(function(i){delete urls[i]});save_('masir_kurls',urls);
+      if(!q)keepNext();
+    });
   });
 }
-function archive(st){
-  return(st.queue.length?Promise.resolve():find(filter,st).then(function(d){st.queue=d;if(!d.length)st.done=true})).then(function(){
-    var t=filter;return Promise.all(st.queue.splice(0,list.length?4:1).map(function(d){return tracks(d,t)}))}).then(function(a){return[].concat.apply([],a)});
+/* دیده‌نشده‌ها برای باز شدن فوری دفعه‌ی بعد نگه داشته می‌شوند */
+function keepNext(){save_('masir_kfeed',list.filter(function(r){return seen.indexOf(r.id)<0}).slice(0,12))}
+function mark(r){
+  if(filter=='liked'||seen.indexOf(r.id)>-1)return;
+  seen.push(r.id);seen=seen.slice(-500);save_('masir_kseen',seen);keepNext();
 }
-function fetchMore(){
-  var act=MasirSources.active(filter);
-  if(!act.length){done=true;return Promise.resolve([])}
-  var failed=0,live=[];
-  return Promise.all(act.map(function(src){
-    var st=states[src.id]||(states[src.id]={page:1,queue:[],done:false});
-    if(st.done)return[];
-    live.push(st);
-    var p=src.kind=='ia'?archive(st):src.kind=='kashoob'?noheh(st):custom(src,st);
-    var g=gen;return p.then(function(x){if(g!=gen)return 0;add(x);if(x.length)auto();return x.length}).catch(function(){failed++;return 0});
-  })).then(function(a){
-    var n=a.reduce(function(t,v){return t+(v.length||v||0)},0);
-    if(live.length&&failed==live.length&&!n)throw 0;
-    done=act.every(function(x){return states[x.id].done});
-    return n;
-  });
-}
-function cover(r){var u=r.img||(r.src.indexOf(IA+'download/')===0?IA+'services/img/'+r.src.split('/')[4]:'');u=/^https:/.test(u)?esc(u):'';
+function cover(r){var u=r.img||'';u=/^https:/.test(u)?esc(u):'';
   return'<div class="cv">'+ms('music_note')+(u?'<img loading="lazy" alt="" src="'+u+'" onerror="this.remove()">':'')+'</div>'}
 function html(r,i){var who=r.by||'مسیر';return'<article class="reel" data-x="'+i+'">'+cover(r)+'<div class="shade"></div><button class="pp" data-a="play" aria-label="پخش">'+ms('play_arrow')+'</button><div class="side"><button data-a="like" class="'+(likes[r.id]?'liked':'')+'">'+ms('bookmark')+'ذخیره</button><button data-a="share">'+ms('share')+'هم‌رسانی</button><button data-a="mute">'+ms(muted?'volume_off':'volume_up')+'صدا</button><button data-a="loop" class="'+(loop?'on':'')+'">'+ms(loop?'repeat_one':'repeat')+'تکرار</button><button data-a="dl">'+ms('download')+'دانلود</button></div><div class="who" dir="rtl"><i>'+esc(who.charAt(0))+'</i><span>'+esc(r.title)+(r.by?' · '+esc(r.by):'')+'</span></div><span class="tm"></span><span class="time"></span><input type="range" min="0" max="1000" value="0" aria-label="جایگاه پخش"></article>'}
 function share(r){
@@ -173,21 +172,25 @@ function download(r){
 }
 function msg(t,retry){feed.innerHTML='<div class="xempty">'+ms(retry?'wifi_off':'headphones')+t+(retry?'<button class="btn" data-retry>تلاش دوباره</button>':'')+'</div>'}
 function add(items){
+  items=items.filter(function(r){return!list.some(function(x){return x.id==r.id})});
   if(!list.length&&items.length)feed.innerHTML='';
   items.forEach(function(r){list.push(r);feed.insertAdjacentHTML('beforeend',html(r,list.length-1))});
 }
 function more(){
   if(busy||done||filter=='liked')return;
+  if(!MasirKey()){if(!list.length)msg('توکن کاشوب را در تنظیمات وارد کنید.');return}
   busy=true;var g=gen;
-  fetchMore().then(function(x){
+  fetchMore().then(function(){
     if(g!=gen)return;busy=false;
-    if(!list.length){if(done)msg(MasirSources.active(filter).length?'چیزی پیدا نشد. عبارت دیگری جست‌وجو کنید.':'برای این بخش منبعی روشن نیست. از تنظیمات یک منبع اضافه کنید.');else more()}
-  }).catch(function(){if(g!=gen)return;busy=false;if(!list.length)msg('اتصال به کتابخانه برقرار نشد. اینترنت را بررسی کنید.',true)});
+    if(!list.length)msg('چیزی پیدا نشد. عبارت دیگری جست‌وجو کنید.');
+  }).catch(function(){if(g!=gen)return;busy=false;if(!list.length)msg('اتصال به کاشوب برقرار نشد. اینترنت و توکن را بررسی کنید.',true)});
 }
 function draw(){
-  stop(au);stop(nx);ni=null;cur=null;list=[];states={};busy=done=false;gen++;feed.scrollTop=0;
+  stop(au);stop(nx);ni=null;cur=null;list=[];page=1;used={};busy=done=false;gen++;feed.scrollTop=0;
   if(filter=='liked'){add(Object.keys(likes).reverse().map(function(k){return likes[k]}).filter(function(r){return r.src}));auto();if(!list.length)msg('هنوز صوتی را ذخیره نکرده‌اید.');return}
-  msg('در حال دریافت از کتابخانه…');more();
+  msg('در حال دریافت از کاشوب…');
+  if(!query&&MasirKey()){add(shuffle(load_('masir_kfeed',[]).filter(function(r){return seen.indexOf(r.id)<0})));auto()}
+  more();
 }
 function plugin(n){return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins[n]}
 function keep(){try{localStorage.setItem('masir_likes',JSON.stringify(likes))}catch(x){}}
@@ -224,7 +227,7 @@ function stop(a){a.pause();if(a===au){closed=true}if(a.getAttribute('src')){a.re
 function prepare(){var i=cur+1;if(cur===null||!list[i]||ni===i)return;stop(nx);ni=i;nx.preload='auto';nx.src=source(list[i])}
 function load(i){
   if(i===cur)return;
-  stop(au);icon();var c=card();if(c)c.classList.remove('playing');cur=i;
+  stop(au);icon();mark(list[i]);var c=card();if(c)c.classList.remove('playing');cur=i;
   if(ni===i){var t=au;au=nx;nx=t;ni=null}else{stop(nx);ni=null;au.preload='auto';au.src=source(list[i])}
   bind();au.muted=muted;au.loop=loop;nx.loop=false;
   if(i>list.length-4)more();
@@ -232,10 +235,10 @@ function load(i){
 function play(){au.play().catch(function(){icon()})}
 function auto(){if(cur===null&&list.length&&$('explore').classList.contains('on')){load(0);play()}}
 function bind(){
-  nx.onplay=nx.onpause=nx.onplaying=nx.onwaiting=nx.ontimeupdate=nx.onerror=nx.onended=null;
+  nx.oncanplay=nx.onplay=nx.onpause=nx.onplaying=nx.onwaiting=nx.ontimeupdate=nx.onerror=nx.onended=null;
   au.onplay=au.onpause=function(){icon();mini();var c=card();if(c)c.classList.toggle('playing',!au.paused)};
   au.onwaiting=function(){var c=card();if(c)c.classList.add('loading')};
-  au.onplaying=function(){var c=card();if(c){c.classList.remove('loading');c.querySelector('.tm').textContent=''}prepare()};
+  au.oncanplay=prepare;au.onplaying=function(){var c=card();if(c){c.classList.remove('loading');c.querySelector('.tm').textContent=''}prepare()};
   au.ontimeupdate=function(){var c=card();if(!c||!au.duration)return;c.querySelector('input').value=au.currentTime/au.duration*1000;c.querySelector('input').style.setProperty('--p',au.currentTime/au.duration*100+'%');c.querySelector('.time').textContent=mm(au.currentTime)+' / '+mm(au.duration)};
   au.onerror=function(){var c=card();if(c)c.classList.remove('loading');if(c)c.querySelector('.tm').textContent='این صوت پخش نشد. فایل یا اینترنت را بررسی کنید.'};
   au.onended=function(){var n=feed.querySelector('[data-x="'+(cur+1)+'"]');
@@ -258,7 +261,7 @@ feed.onclick=function(e){
 $('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;filter=b.dataset.f;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x==b)});shut();draw()};
 $('xform').onsubmit=function(e){e.preventDefault();query=$('xq').value.replace(/[^\p{L}\p{M}\p{N} \u200c]/gu,' ').trim();$('xq').blur();shut();if(filter=='liked')$('chips').querySelector('button').click();else draw()};
 var started=false;
-document.addEventListener('masir-sources',function(){if(started)draw()});
+document.addEventListener('masir-key',function(){if(started)draw()});
 function watch(){var on=$('explore').classList.contains('on');$('app').classList.toggle('black',on);var B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.Bars;if(B)B.dark({on:on});if(on&&!started){started=true;if(navigator.onLine===false&&Object.keys(likes).length)$('chips').querySelector('[data-f=liked]').click();else draw()}
   else if(on&&cur!==null){feed.scrollTop=cur*feed.clientHeight;icon();var c=card();if(c)c.classList.toggle('playing',!au.paused)}
   mini()}

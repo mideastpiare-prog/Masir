@@ -201,6 +201,28 @@ html.night #nperm{color:#e59a86!important}
 #sheet .seg{display:flex;gap:6px;margin:6px 0}#sheet .seg .opt{margin:0;text-align:center;padding:9px 4px}
 #sheet summary{padding:12px 0;font-weight:700;font-size:13px;cursor:pointer}
 </style>
+<style>
+#reader .rtop{background:#3b5998;color:#fff;padding:8px 12px}#reader .rtop *{color:#fff}
+#reader #rbody{background:#dcdee3;padding:0 0 12px;overflow-y:auto}
+.qi{margin:10px 10px 0;content-visibility:auto;contain-intrinsic-size:auto 260px}
+.qh{background:#3b5998;color:#fff;text-align:center;padding:5px;font:700 14px Vazirmatn,sans-serif}
+.qc{margin-top:6px;background:#fff;border:1px solid #bcbec2}
+#reader .qc .qa,#reader .qc .bs{text-align:right;direction:rtl;color:#000;padding:4px 12px}
+.qc .tr{border-top:1px solid #bcbec2;padding:10px 12px;margin:0;color:#000}
+.qb{display:flex;border-top:1px solid #bcbec2;background:#fafafa}
+.qb button{flex:1;border:0;background:none;color:#666;padding:9px;border-inline-end:1px solid #bcbec2}
+.qb button.on{color:#f57c00}.qb .on .ms{font-variation-settings:'FILL' 1}
+#reader.dk #rbody{background:#111}#reader.dk .qc,#reader.dk .qb{background:#1c1c1e}#reader.dk .qc *:not(.on):not(.on *){color:#eee}
+</style>
+<style>
+/* مطالعه: همیشه اندازه‌ی صفحه؛ تصویر با ارتفاع گوشی کوچک و بزرگ می‌شود */
+#quran.on{display:flex;flex-direction:column;overflow:hidden}
+#quran>.top,#quran>.tiles{flex:none}
+#quran>.mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#quran .mid>*{flex:none}
+#quran .mid>.art{flex:0 1 290px;min-height:0;max-width:80%;object-fit:contain}
+#quran .mid>.bar{align-self:stretch}
+</style>
 </head>
 <body>
 <div id="sw"></div>
@@ -297,13 +319,13 @@ html.night #nperm{color:#e59a86!important}
   <div class="sl2t">دانستنی‌ها</div>
   <div class="grp"><button class="row" data-go="occ"><span><span class="ms">calendar_month</span></span>مناسبت‌های مذهبی</button><button class="row" data-go="ulama"><span><span class="ms">person</span></span>داستان زندگی علما</button></div>
   <div class="sl2t">برنامه</div>
-  <div class="grp"><button class="row" data-go="remind"><span><span class="ms">notifications</span></span>یادآوری‌ها</button><button class="row" data-settings><span><span class="ms">tune</span></span>تنظیمات</button><button class="row" data-about><span><span class="ms">info</span></span>درباره برنامه</button></div>
+  <div class="grp"><button class="row" data-go="remind"><span><span class="ms">notifications</span></span>یادآوری‌ها</button><button class="row" data-settings><span><span class="ms">tune</span></span>تنظیمات</button><button class="row" data-usage><span><span class="ms">data_usage</span></span>داده‌ها</button><button class="row" data-about><span><span class="ms">info</span></span>درباره برنامه</button></div>
   
 </section>
 
 <section class="scr" id="explore" data-t="5">
-  <div class="top"><h2>کاوش</h2><form id="xform"><input id="xq" type="search" placeholder="نام مداح یا دعا" aria-label="جست‌وجو"></form></div>
-  <div class="chips" id="chips"><button class="on" data-f="maddahi">مداحی</button><button data-f="dua">ادعیه</button><button data-f="liked">ذخیره‌شده‌ها</button></div>
+  <div class="top"><h2>کاوش</h2><form id="xform"><input id="xq" type="search" placeholder="نام مداح" aria-label="جست‌وجو"></form></div>
+  <div class="chips" id="chips"><button class="on" data-f="maddahi">مداحی</button><button data-f="liked">ذخیره‌شده‌ها</button></div>
   <div id="feed"></div>
 </section>
 
@@ -446,20 +468,28 @@ var ready=gz('d-ar').then(function(x){AR=x});
 function getTr(k){return trn[k]||(trn[k]=gz('d-'+k))}
 function pageOf(i){var lo=0,hi=603;while(lo<hi){var m=(lo+hi+1)>>1;if(M.p[m]<=i)lo=m;else hi=m-1}return lo+1}
 function juzOf(i){var j=0;while(j<29&&M.j[j+1]<=i)j++;return j+1}
-async function show(p,dir){
-  await ready;p=Math.max(1,Math.min(604,p));cur=Q.page=p;save();
-  var tr=await getTr(Q.tr),a=M.p[p-1],e=p<604?M.p[p]-1:N-1,h='';
-  for(var i=a;i<=e;i++){
-    if(AY[i]==1){var s=SU[i];h+='<div class="sh">سورة '+M.s[s][0]+'</div>'+(s!=0&&s!=8?'<div class="bs qt">'+M.b+'</div>':'')}
-    var n=F(AY[i])+(M.sj.indexOf(i)>-1?' ۩':'');
-    var ay='<span class="ay'+(Q.bm.indexOf(i)>-1?' bk':'')+'" data-i="'+i+'">'+AR[i]+' <span class="an">'+n+'</span></span> ';
-    h+=Q.inl?'<div class="ab"><div class="qt ri">'+ay+'</div><div class="tr">'+tr[i]+'</div></div>':ay;
-  }
-  var b=$('rbody');b.className='';b.innerHTML=Q.inl?h:'<div class="qt">'+h+'</div>';b.style.setProperty('--fs',Q.fs+'px');b.scrollTop=0;
-  if(dir){void b.offsetWidth;b.className='sl'+dir}
-  $('rsu').textContent='سوره '+M.s[SU[a]][0];$('rinfo').textContent='جزء '+F(juzOf(a))+'، صفحه '+F(p);
-  $('rpg').textContent=F(p);$('rpb').style.width=(p/604*100)+'%';
-  clearTimeout(tmr);tmr=setTimeout(function(){if(Q.read.indexOf(p)<0){Q.read.push(p);save();qprog()}},3500);
+async function show(p,dir,at){
+  await ready;p=Math.max(1,Math.min(604,p));if(!Q.v2){Q.v2=1;Q.inl=1}
+  var i0=at!=null?at:M.p[p-1],s=SU[i0],tr=await getTr(Q.tr),a=M.s[s][2],e=a+M.s[s][1],h='';
+  cur=Q.page=pageOf(i0);save();
+  for(var i=a;i<e;i++)h+='<div class="qi" data-i="'+i+'"><div class="qh">سوره '+M.s[s][0]+' : '+F(AY[i])+'</div><div class="qc">'+(i==a&&s!=0&&s!=8?'<div class="bs qt">'+M.b+'</div>':'')+'<div class="qt qa">'+AR[i]+(M.sj.indexOf(i)>-1?' ۩':'')+'</div>'+(Q.inl?'<div class="tr">'+tr[i]+'</div>':'')+'<div class="qb">'+btn('share','share')+btn('note','chat_bubble',Q.nt&&Q.nt[i])+btn('bk','star',Q.bm.indexOf(i)>-1)+btn('play','volume_up')+'</div></div></div>';
+  var b=$('rbody');b.innerHTML=h;b.style.setProperty('--fs',Q.fs+'px');b.scrollTop=0;
+  $('rsu').textContent=F(s+1)+'. سوره '+M.s[s][0];info(i0);
+  if(i0>a)requestAnimationFrame(function(){b.querySelector('[data-i="'+i0+'"]').scrollIntoView()});
+}
+function btn(k,ic,on){return '<button data-b="'+k+'"'+(on?' class="on"':'')+'><span class="ms">'+ic+'</span></button>'}
+function info(i){var p=pageOf(i);$('rinfo').textContent='جزء '+F(juzOf(i))+'، صفحه '+F(p);$('rpg').textContent=F(p);$('rpb').style.width=(p/604*100)+'%'}
+function sura(d){var i=M.p[cur-1],b=$('rbody').querySelector('.qi');var s=(b?SU[+b.dataset.i]:SU[i])+d;if(s>=0&&s<114)show(pageOf(M.s[s][2]),0,M.s[s][2])}
+/* صفحه‌ی خوانده‌شده از آیه‌ی بالای صفحه حساب می‌شود */
+$('rbody').addEventListener('scroll',function(){clearTimeout(tmr);tmr=setTimeout(function(){
+  var b=$('rbody'),top=b.getBoundingClientRect().top,el=[].find.call(b.children,function(x){return x.getBoundingClientRect().bottom>top+60});if(!el)return;
+  var i=+el.dataset.i,p=pageOf(i);cur=Q.page=p;info(i);if(Q.read.indexOf(p)<0)Q.read.push(p);save();qprog()},900)},{passive:true});
+var au=new Audio(),playing=null;
+function pad(n){return('00'+n).slice(-3)}
+function listen(i,b){
+  var same=playing==b&&!au.paused;au.pause();if(playing)playing.classList.remove('on');if(same)return;
+  playing=b;b.classList.add('on');au.src='https://everyayah.com/data/Alafasy_64kbps/'+pad(SU[i]+1)+pad(AY[i])+'.mp3';
+  au.onended=function(){b.classList.remove('on')};au.onerror=function(){b.classList.remove('on')};au.play().catch(function(){b.classList.remove('on')});
 }
 function sheet(h){$('sheet').innerHTML=h;$('sbg').style.display='flex';requestAnimationFrame(function(){$('sheet').classList.add('on')})}
 function close(){$('sheet').classList.remove('on');setTimeout(function(){$('sbg').style.display='none'},250)}
@@ -484,7 +514,7 @@ function qlist(){
 }
 $('qs').oninput=qlist;
 $('qtabs').onclick=function(e){var t=e.target.closest('[data-q]');if(!t)return;qt=t.dataset.q;$('qs').value='';this.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('on',b==t)});qlist()};
-$('qlist').onclick=function(e){var t=e.target.closest('[data-v]');if(t)show(pageOf(+t.dataset.v)).then(function(){go('reader')})};
+$('qlist').onclick=function(e){var t=e.target.closest('[data-v]');if(t)show(pageOf(+t.dataset.v),0,+t.dataset.v).then(function(){go('reader')})};
 $('sheet').onchange=function(e){if(e.target.id=='trsel'){Q.tr=e.target.value;save();show(cur)}};
 $('reader').classList.toggle('dk',!!Q.dk);
 function jump(t){
@@ -497,21 +527,28 @@ function jump(t){
 }
 $('sheet').onclick=function(e){
   var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act,v=t.dataset.v,i=+t.dataset.i;
-  if(a=='bk'){var k=Q.bm.indexOf(i);if(k<0)Q.bm.push(i);else Q.bm.splice(k,1);save();close();show(cur)}
+  if(a=='nsave'){Q.nt=Q.nt||{};var x=$('ntx').value.trim();if(x)Q.nt[i]=x;else delete Q.nt[i];save();close();show(cur,0,i)}
+  else if(a=='bk'){var k=Q.bm.indexOf(i);if(k<0)Q.bm.push(i);else Q.bm.splice(k,1);save();close();show(cur)}
   else if(a=='cp'){getTr(Q.tr).then(function(tr){try{navigator.clipboard.writeText(AR[i]+'\n'+tr[i])}catch(x){}});close()}
   else if(a=='dk'){Q.dk=Q.dk?0:1;save();$('reader').classList.toggle('dk',!!Q.dk);settings()}
   else if(a=='fs'){Q.fs=Math.max(18,Math.min(44,Q.fs+ +v));save();settings();show(cur)}
   else if(a=='inl'){Q.inl=Q.inl?0:1;save();settings();show(cur)}
-  else if(a=='go'){close();show(pageOf(+v),1)}
+  else if(a=='go'){close();show(pageOf(+v),0,+v)}
   else if(a=='tab')jump(v);
   else if(a=='pg'){var n=+$('pgin').value;if(n>0){close();show(n,1)}}
 };
-$('rbody').onclick=function(e){var t=e.target.closest('.ay');if(t)aya(+t.dataset.i);else $('reader').classList.toggle('full')};
+$('rbody').onclick=function(e){
+  var t=e.target.closest('[data-b]');if(!t)return;var i=+t.closest('.qi').dataset.i,k=t.dataset.b;
+  if(k=='play')listen(i,t);
+  else if(k=='bk'){var n=Q.bm.indexOf(i);if(n<0)Q.bm.push(i);else Q.bm.splice(n,1);t.classList.toggle('on',n<0);save()}
+  else if(k=='note')sheet('<div class="sht">یادداشت آیه '+F(AY[i])+'</div><textarea id="ntx" class="sin" rows="5"></textarea><button class="opt on" data-act="nsave" data-i="'+i+'">ذخیره</button>'),$('ntx').value=Q.nt&&Q.nt[i]||'';
+  else getTr(Q.tr).then(function(tr){var x=AR[i]+'\n'+tr[i];if(navigator.share)navigator.share({text:x}).catch(function(){});else navigator.clipboard.writeText(x)});
+};
 var tx,ty;$('rbody').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-$('rbody').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<60)show(cur+(dx>0?1:-1),dx>0?1:2)},{passive:true});
-$('rnext').onclick=function(){show(cur+1,1)};$('rprev').onclick=function(){show(cur-1,2)};
+$('rbody').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<60)sura(dx>0?1:-1)},{passive:true});
+$('rnext').onclick=function(){sura(1)};$('rprev').onclick=function(){sura(-1)};
 $('rpg').onclick=function(){jump('s')};$('rset').onclick=settings;
-document.addEventListener('keydown',function(e){if($('reader').classList.contains('on')&&!$('pgin')){if(e.key=='ArrowLeft')show(cur+1,1);if(e.key=='ArrowRight')show(cur-1,2)}});
+document.addEventListener('keydown',function(e){if($('reader').classList.contains('on')&&!$('pgin')){if(e.key=='ArrowLeft')sura(1);if(e.key=='ArrowRight')sura(-1)}});
 $('readon').onclick=function(){show(Q.page).then(function(){go('reader')})};
 document.querySelector('[data-about]').onclick=function(){sheet('<div class="sht">درباره برنامه</div><div class="tr">«مسیر» همراه روزانه برای خودسازی است.<br><br>متن عثمانی قرآن و ترجمه‌های فارسی از پروژه Tanzil گرفته شده و بدون هیچ تغییری نمایش داده می‌شود: <a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a></div>')};
 window.qprog=function(){var r=Q.read.length;$('left2').textContent=F(Math.max(0,30-Math.floor(r/604*30)));$('qbar2').style.width=(r/604*100)+'%';$('left').textContent=F(Math.max(0,30-Math.floor(r/604*30)));$('qbar').style.width=(r/604*100)+'%';var a=M.p[Q.page-1];$('qlast').textContent='سوره '+M.s[SU[a]][0];$('qpage').textContent='صفحه '+F(Q.page);qlist()};
@@ -797,5 +834,6 @@ addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fi
 <script src="reels.js"></script>
 <script src="settings.js"></script>
 <script src="explore.js"></script>
+<script src="data.js"></script>
 </body>
 </html>
