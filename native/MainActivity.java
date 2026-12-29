@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BarsPlugin.class);
         registerPlugin(OfflinePlugin.class);
         registerPlugin(DataPlugin.class);
+        registerPlugin(LockPlugin.class);
         super.onCreate(savedInstanceState);
         // برنامه کش وب نگه نمی‌دارد؛ فقط صوت‌های ذخیره‌شده روی گوشی می‌مانند
         getBridge().getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
