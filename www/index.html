@@ -228,7 +228,7 @@ html.night #nperm{color:#e59a86!important}
 
 <section class="scr" id="daily" data-t="2">
   <div class="top"><h2>برنامه روزانه</h2><button class="ic" data-back>→</button></div>
-  <div class="date">چهارشنبه ۲۵ آذر</div>
+  <div class="date" id="tdate"></div>
   <button class="chk" data-k="prayer"><span class="o"></span><span class="lb">نماز اول وقت</span><span class="ms">mosque</span></button>
   <button class="chk" data-k="quran"><span class="o"></span><span class="lb">تلاوت قرآن</span><span class="ms">menu_book</span></button>
   <button class="chk" data-k="zekr"><span class="o"></span><span class="lb">ذکر خیر</span><span class="ms">eco</span></button>
@@ -303,7 +303,7 @@ html.night #nperm{color:#e59a86!important}
 
 <section class="scr" id="explore" data-t="5">
   <div class="top"><h2>کاوش</h2><form id="xform"><input id="xq" type="search" placeholder="نام مداح یا دعا" aria-label="جست‌وجو"></form></div>
-  <div class="chips" id="chips"><button class="on" data-f="maddahi">مداحی</button><button data-f="dua">ادعیه</button><button data-f="nasheed">نشید</button><button data-f="liked">ذخیره‌شده‌ها</button></div>
+  <div class="chips" id="chips"><button class="on" data-f="maddahi">مداحی</button><button data-f="dua">ادعیه</button><button data-f="liked">ذخیره‌شده‌ها</button></div>
   <div id="feed"></div>
 </section>
 
@@ -770,6 +770,20 @@ save=function(){_sv();if(LN&&sig()!=lastSig){clearTimeout(tmS);tmS=setTimeout(sy
 var old=render;
 render=function(){old();chella();chart();rem();save()};
 occ();ulama();render();
+/* تاریخ همیشه به‌روز: هنگام باز شدن، برگشت به برنامه و عوض شدن روز */
+function showDate(){try{document.getElementById('tdate').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}catch(e){}}
+function newDay(){
+  showDate();
+  if(typeof prender=='function')prender();
+  if(S.cd==dk())return;
+  var n=0;for(var k in S.checks)if(S.checks[k])n++;
+  S.hist[S.cd]=n;S.checks=ZC();S.cd=dk();
+  occ();render();
+}
+showDate();
+setInterval(newDay,20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)newDay()});
+(function(){var A=CAP.App;if(A&&A.addListener)A.addListener('appStateChange',function(x){if(x&&x.isActive)newDay()})})();
 var h=(location.hash||'').slice(1);if(names[h])go(h);
 })();
 </script>
