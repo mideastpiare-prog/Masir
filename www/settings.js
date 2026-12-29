@@ -29,7 +29,7 @@ pick.onchange=function(){var f=pick.files[0];pick.value='';if(!f)return;
 };
 function view(note){
   var t=get('masir_theme','auto');
-  $('sheet').innerHTML='<div class="sht">تنظیمات</div><div class="sl2t">زبان / Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div><div class="sl2t">پوسته</div><div class="grp"><div class="seg">'+
+  $('sheet').innerHTML='<div class="sht">تنظیمات</div><div class="sl2t">Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div><div class="sl2t">پوسته</div><div class="grp"><div class="seg">'+
    [['light','روشن'],['dark','تاریک'],['auto','مثل گوشی']].map(function(x){return'<button class="opt'+(t==x[0]?' on':'')+'" data-s="theme" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+
    '</div></div><div class="sl2t">فونت قرآن</div><div class="grp">'+
    '<button class="opt'+(font?'':' on')+'" data-s="fdef">فونت پیش‌فرض (امیری)</button>'+
@@ -38,7 +38,7 @@ function view(note){
    '</div><div class="sl2t">توکن کاشوب</div><div class="grp"><input class="sin" id="sk" dir="ltr" value="'+esc(get('masir_kashoob',''))+'" placeholder="توکن"><button class="opt on" data-s="token">ذخیره‌ی توکن</button>'+(note?'<div class="sl2t">'+note+'</div>':'')+'</div>';
 }
 function open(){view();$('sbg').style.display='flex';setTimeout(function(){$('sheet').classList.add('on')},20)}
-$('sheet').addEventListener('change',function(e){if(e.target.id=='lg'){MasirLang.set(e.target.value);view()}});
+$('sheet').addEventListener('change',function(e){if(e.target.id=='lg')MasirLang.set(e.target.value)});
 $('sheet').addEventListener('click',function(e){
   var b=e.target.closest('[data-s]');if(!b)return;var a=b.dataset.s,v=b.dataset.v;
   if(a=='theme'){put('masir_theme',v);theme();view()}
