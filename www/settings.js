@@ -30,6 +30,7 @@ function view(note){
    '</div></div><div class="sl2t">منابع کاوش</div><div class="grp">'+
    (list.map(function(s,i){return'<div class="rr"><span class="lb">'+esc(s.name)+(s.kind=='json'?' <small>'+TYPES[s.type]+'</small>':'')+'</span><button class="sw2'+(s.on?' on':'')+'" data-s="on" data-v="'+i+'" aria-label="روشن یا خاموش"></button><button class="ic" data-s="del" data-v="'+i+'" aria-label="حذف"><span class="ms">delete</span></button></div>'}).join('')||'<div class="sl2t">منبعی نمانده است.</div>')+
    '<button class="opt" data-s="reset">بازگردانی منابع پیش‌فرض</button>'+
+   '</div><div class="sl2t">افزودن کانال تلگرام</div><div class="grp"><input class="sin" id="tgn" dir="ltr" placeholder="@channel یا t.me/channel"><select id="tgt"><option value="maddahi">مداحی</option><option value="dua">دعا</option><option value="nasheed">نشید</option></select><button class="opt on" data-s="tg">افزودن کانال</button><div class="sl2t">فقط کانال عمومی. پیام صوتی و ویدیو پخش می‌شود؛ فایل موسیقی (MP3) نه. تلگرام ممکن است فیلترشکن بخواهد.</div>'+(note?'<div class="sl2t">'+note+'</div>':'')+
    '</div><div class="grp"><details'+(note?' open':'')+'><summary>تنظیمات پیشرفته</summary><div class="sl2t">افزودن منبع (فایل JSON با https)</div><input class="sin" id="sn" placeholder="نام منبع"><input class="sin" id="su" type="url" dir="ltr" placeholder="https://…/list.json"><select id="st">'+
    Object.keys(TYPES).map(function(k){return'<option value="'+k+'">'+TYPES[k]+'</option>'}).join('')+'</select><button class="opt on" data-s="add">افزودن منبع</button>'+
    (note?'<div class="sl2t">'+note+'</div>':'')+
@@ -43,6 +44,9 @@ $('sheet').addEventListener('click',function(e){
   else if(a=='del'){if(confirm('«'+list[v].name+'» حذف شود؟')){list.splice(v,1);changed()}}
   else if(a=='reset'){list=JSON.parse(JSON.stringify(DEF)).concat(list.filter(function(s){return s.id.charAt(0)=='c'}));changed()}
   else if(a=='token'){put('masir_kashoob',$('sk').value.trim());changed()}
+  else if(a=='tg'){var m=$('tgn').value.trim().match(/^(?:@|(?:https?:\/\/)?t\.me\/(?:s\/)?)?([A-Za-z][A-Za-z0-9_]{3,31})(?:\/\d*)?$/);
+    if(!m){view('نشانی کانال درست نیست. مثال: @channel');return}
+    var ty=$('tgt').value;list.push({id:'c'+Date.now(),kind:'tg',name:'تلگرام @'+m[1],channel:m[1],type:ty,on:true});changed();view('کانال اضافه شد.')}
   else if(a=='add'){var n=$('sn').value.trim(),u=$('su').value.trim();
     if(!n||!/^https:\/\/\S+$/.test(u)){view('نام و نشانی https را کامل وارد کنید.');$('sn').value=n;$('su').value=u;return}
     list.push({id:'c'+Date.now(),kind:'json',name:n,url:u,type:$('st').value,on:true});changed()}
