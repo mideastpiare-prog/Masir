@@ -242,6 +242,14 @@ html.night #nperm{color:#e59a86!important}
 .dlist{flex:1;min-height:0;overflow-y:auto}.dlist .grp{margin-bottom:14px}.dempty{text-align:center;padding:40px 0}
 .dmodal{position:fixed;inset:0;z-index:50;background:#0007;display:flex;align-items:flex-start;justify-content:center;padding:12vh 20px 0}.dmodal form{width:100%;max-width:420px;background:#fdf9ee}html.night .dmodal form{background:#1b241e}
 .dcancel{font:inherit;padding:10px;border:0;background:none;color:inherit}#slist .dr{margin-bottom:10px}[data-hold]{user-select:none;-webkit-user-select:none}.trash{flex:none;border:0;background:#b3402f;color:#fff;border-radius:12px;padding:8px 10px}#stext{width:100%;box-sizing:border-box;font:inherit;color:inherit}html.night #shokr,html.night #io,html.night #debts{background:#111813}</style>
+<style>.lbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}.lbox .dlist>.sl2t{margin:4px 0}
+.lsub{display:flex;border-bottom:1px solid #8a9a8c55}.lsub button{flex:1;font:inherit;padding:8px 2px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;opacity:.65}.lsub button.on{opacity:1;font-weight:700;border-bottom-color:#1f4d38}
+.lsum{padding:8px 12px 12px;text-align:center}.lnav{display:flex;align-items:center;justify-content:space-between}.lnav button{border:0;background:none;color:inherit;padding:6px 10px}.lnav button:disabled{opacity:.25}
+.lbal{padding:6px 0}.lbal small,.lio small{display:block;opacity:.65}.lbal strong{display:block;font-size:30px}.lio{display:flex;border-top:3px double #8a9a8c77;padding-top:8px}.lio>div{flex:1;min-width:0}
+.pos{color:#1f6b45}.neg,.lbal.neg strong{color:#b3402f}html.night .pos{color:#7fd0a5}html.night .neg,html.night .lbal.neg strong{color:#f09384}html.night .lsub button.on{border-bottom-color:#7fd0a5}
+.lhead{display:flex;justify-content:space-between;margin:8px 4px}.lset{flex:none;font:inherit;font-size:13px;padding:6px 10px;border-radius:99px;border:1px solid #8a9a8c;background:none;color:inherit}
+.lseg{display:flex;gap:8px}.lseg label{flex:1}.lseg input{position:absolute;opacity:0}.lseg span{display:block;text-align:center;padding:10px 4px;border-radius:12px;border:1px solid #8a9a8c77}.lseg input:checked+span{background:#1f4d38;color:#fff}.lseg input:focus-visible+span{outline:2px solid #c9a227}
+.lpick{display:flex;gap:8px}.lpick .sin{flex:1;min-width:0}.dmodal form{max-height:80vh;overflow-y:auto}</style>
 </head>
 <body>
 <div id="sw"></div>
@@ -873,6 +881,7 @@ addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fi
 <script src="explore.js"></script>
 <script src="data.js"></script>
 <script src="lock.js"></script>
+<script src="ledger.js"></script>
 <script src="debts.js"></script>
 <script src="tools.js"></script>
 <script src="shokr.js"></script>

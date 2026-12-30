@@ -46,5 +46,5 @@ $('sheet').addEventListener('click',function(e){
   else if(a=='fdef'){if(face)document.fonts.delete(face);face=null;font='';fnote='';document.documentElement.classList.remove('uq');db('readwrite',function(s){return s.delete('quran')}).catch(function(){});view()}
   else if(a=='token'){put('masir_kashoob',$('sk').value.trim());document.dispatchEvent(new Event('masir-key'));view('ذخیره شد.')}
 });
-document.querySelectorAll('#more .top .ic,[data-settings]').forEach(function(b){b.onclick=open});
+document.querySelectorAll('[data-settings]').forEach(function(b){b.onclick=open});
 })();

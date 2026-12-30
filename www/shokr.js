@@ -15,7 +15,7 @@ function stop(){clearTimeout(timer)}
 function clear(){document.querySelectorAll('.trash').forEach(function(t){t.remove()})}
 document.addEventListener('pointerdown',function(e){
   if(e.target.closest('.trash'))return;clear();
-  var r=e.target.closest('[data-hold]');if(!r||e.target.closest('.dk'))return;
+  var r=e.target.closest('[data-hold]');if(!r||e.target.closest('.dk,[data-settle]'))return;
   x=e.clientX;y=e.clientY;timer=setTimeout(function(){var b=document.createElement('button');b.className='trash';b.dataset.del=r.dataset.hold;b.innerHTML='<span class="ms">delete</span>';r.appendChild(b);if(navigator.vibrate)navigator.vibrate(30)},600)});
 document.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)stop()});
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,stop)});
