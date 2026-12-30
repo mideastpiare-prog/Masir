@@ -45,14 +45,15 @@ jobs:
           MANIFEST=android/app/src/main/AndroidManifest.xml
           # theme without the Capacitor launch splash
           sed -i 's#@style/AppTheme.NoActionBarLaunch#@style/AppTheme.NoSplash#' $MANIFEST
-          sed -i 's#</resources>#    <style name="AppTheme.NoSplash" parent="AppTheme.NoActionBar"></style>\n</resources>#' $RES/values/styles.xml
+          sed -i 's#</resources>#    <style name="AppTheme.NoSplash" parent="AppTheme.NoActionBar"><item name="android:windowBackground">@android:color/white</item></style>\n</resources>#' $RES/values/styles.xml
           # Android 12+: make the system splash plain background, no icon
           mkdir -p $RES/values-v31
           cat > $RES/values-v31/styles.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme.NoSplash" parent="AppTheme.NoActionBar">
-                  <item name="android:windowSplashScreenBackground">#F6F0E4</item>
+                  <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+                  <item name="android:windowBackground">@android:color/white</item>
                   <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
               </style>
           </resources>
@@ -71,8 +72,8 @@ jobs:
       - name: Set app version
         run: |
           GRADLE=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 28/; s/versionName "1.0"/versionName "1.28.0"/' $GRADLE
-          grep -n 'versionName "1.28.0"' $GRADLE
+          sed -i 's/versionCode 1$/versionCode 30/; s/versionName "1.0"/versionName "1.30.0"/' $GRADLE
+          grep -n 'versionName "1.30.0"' $GRADLE
 
       - name: Bundle fonts for offline use
         run: python3 tools/vendor_fonts.py

@@ -5,10 +5,7 @@ function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 try{localStorage.removeItem('masir_sources');localStorage.removeItem('masir_ia_back')}catch(e){}
 window.MasirKey=function(){return get('masir_kashoob','')||window.KASHOOB_TOKEN||''};
 
-var mq=matchMedia('(prefers-color-scheme: dark)');
-function theme(){var t=get('masir_theme','auto');document.documentElement.classList.toggle('night',t=='dark'||(t=='auto'&&mq.matches))}
-if(mq.addEventListener)mq.addEventListener('change',theme);
-theme();
+document.documentElement.classList.remove('night');
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 /* فونت دلخواه قرآن: فایل آن در خود گوشی (IndexedDB) می‌ماند */
@@ -28,10 +25,7 @@ pick.onchange=function(){var f=pick.files[0];pick.value='';if(!f)return;
     function(){fnote='این فایل فونت معتبری نیست.'})}).then(function(){view()});
 };
 function view(note){
-  var t=get('masir_theme','auto');
-  $('sheet').innerHTML='<div class="sht">تنظیمات</div><div class="sl2t">Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div><div class="sl2t">پوسته</div><div class="grp"><div class="seg">'+
-   [['light','روشن'],['dark','تاریک'],['auto','مثل گوشی']].map(function(x){return'<button class="opt'+(t==x[0]?' on':'')+'" data-s="theme" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+
-   '</div></div>'+(window.MasirSkin?MasirSkin.box():'')+'<div class="sl2t">فونت قرآن</div><div class="grp">'+
+  $('sheet').innerHTML='<div class="sht">تنظیمات</div><div class="sl2t">Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+(window.MasirSkin?MasirSkin.box():'')+'<div class="sl2t">فونت قرآن</div><div class="grp">'+
    '<button class="opt'+(font?'':' on')+'" data-s="fdef">فونت پیش‌فرض (امیری)</button>'+
    (font?'<button class="opt on" data-s="none" dir="auto">'+esc(font)+'</button>':'')+
    '<button class="opt" data-s="fadd">افزودن فونت از گوشی (TTF، OTF، WOFF)</button><div class="qt" style="font-size:24px;text-align:center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>'+(fnote?'<div class="sl2t">'+fnote+'</div>':'')+
@@ -41,8 +35,7 @@ function open(){view();$('sbg').style.display='flex';setTimeout(function(){$('sh
 $('sheet').addEventListener('change',function(e){if(e.target.id=='lg')MasirLang.set(e.target.value)});
 $('sheet').addEventListener('click',function(e){
   var b=e.target.closest('[data-s]');if(!b)return;var a=b.dataset.s,v=b.dataset.v;
-  if(a=='theme'){put('masir_theme',v);theme();view()}
-  else if(a=='fadd'){fnote='';pick.click()}
+  if(a=='fadd'){fnote='';pick.click()}
   else if(a=='fdef'){if(face)document.fonts.delete(face);face=null;font='';fnote='';document.documentElement.classList.remove('uq');db('readwrite',function(s){return s.delete('quran')}).catch(function(){});view()}
   else if(a=='token'){put('masir_kashoob',$('sk').value.trim());document.dispatchEvent(new Event('masir-key'));view('ذخیره شد.')}
 });

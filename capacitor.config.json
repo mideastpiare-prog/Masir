@@ -3,7 +3,7 @@
   "appName": "مسیر",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#f6f0e4"
+    "backgroundColor": "#ffffff"
   },
   "plugins": {
     "LocalNotifications": {

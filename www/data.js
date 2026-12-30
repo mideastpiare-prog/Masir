@@ -10,7 +10,8 @@ function bars(){
   if(id=='daily'){o.top='#1C4A34';o.darkTop=true}
   if(id=='reader'){o.top='#3B5998';o.darkTop=true;var dk=document.getElementById('reader').classList.contains('dk');o.bottom=dk?'#111111':'#DCDEE3';o.darkBottom=dk}
   if(id=='explore')o={top:'#000000',bottom:'#000000',darkTop:true,darkBottom:true};
-  if(window.MasirSkin){o.top=MasirSkin.map(o.top);o.bottom=MasirSkin.map(o.bottom);if(o.top[0]!='#')o.top=hex(o.top);if(o.bottom[0]!='#')o.bottom=hex(o.bottom)}
+  if(document.getElementById('boot'))o={top:'#FFFFFF',bottom:'#FFFFFF',darkTop:false,darkBottom:false};
+  else if(window.MasirSkin){o.top=MasirSkin.map(o.top);o.bottom=MasirSkin.map(o.bottom);if(o.top[0]!='#')o.top=hex(o.top);if(o.bottom[0]!='#')o.bottom=hex(o.bottom)}
   var k=JSON.stringify(o);if(k!==lastBars){lastBars=k;B.tint(o)}
 }
 var mo=new MutationObserver(bars);
