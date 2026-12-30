@@ -241,7 +241,7 @@ html.night #nperm{color:#e59a86!important}
 .dtabs{display:flex;gap:8px}.dtabs button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:99px;border:1px solid #8a9a8c55;background:none;color:inherit}.dtabs button.on{background:#1f4d38;color:#fff}
 .dlist{flex:1;min-height:0;overflow-y:auto}.dlist .grp{margin-bottom:14px}.dempty{text-align:center;padding:40px 0}
 .dmodal{position:fixed;inset:0;z-index:50;background:#0007;display:flex;align-items:flex-start;justify-content:center;padding:12vh 20px 0}.dmodal form{width:100%;max-width:420px;background:#fdf9ee}html.night .dmodal form{background:#1b241e}
-.dcancel{font:inherit;padding:10px;border:0;background:none;color:inherit}html.night #io,html.night #debts{background:#111813}</style>
+.dcancel{font:inherit;padding:10px;border:0;background:none;color:inherit}#slist .dr{margin-bottom:10px}[data-hold]{user-select:none;-webkit-user-select:none}.trash{flex:none;border:0;background:#b3402f;color:#fff;border-radius:12px;padding:8px 10px}#stext{width:100%;box-sizing:border-box;font:inherit;color:inherit}html.night #shokr,html.night #io,html.night #debts{background:#111813}</style>
 </head>
 <body>
 <div id="sw"></div>
@@ -255,6 +255,7 @@ html.night #nperm{color:#e59a86!important}
     <svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="82" fill="none" stroke="#e8dfc8" stroke-width="12"/><circle id="ringc" cx="95" cy="95" r="82" fill="none" stroke="#2f5d44" stroke-width="12" stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="360"/></svg>
     <div><b id="hday"></b><span style="font-size:14px">روز استمرار</span></div>
   </div>
+  <button class="pill" data-go="shokr" style="margin-bottom:10px"><span>شکرگزاری امروز</span><span>‹</span></button>
   <button class="pill" data-go="chella"><span>در مسیر چله خودسازی</span><span>‹</span></button>
   <button class="pill" data-go="times" style="margin-top:10px"><span id="hpt"></span><span>‹</span></button>
   <div class="card" style="margin-top:14px">
@@ -336,6 +337,13 @@ html.night #nperm{color:#e59a86!important}
   <div id="dbox"></div>
 </section>
 
+<section class="scr" id="shokr" data-t="-1">
+  <div class="top"><h2>شکرگزاری</h2><button class="ic" data-back>→</button></div>
+  <textarea class="sin" id="stext" rows="3" placeholder="امروز برای چه چیزی شکرگزاری؟"></textarea>
+  <button class="dadd" id="sadd" style="margin:10px 0">ثبت</button>
+  <div id="slist"></div>
+</section>
+
 <section class="scr" id="io" data-t="-1">
   <div class="top"><h2>ورودی و خروجی</h2><button class="ic" data-back>→</button></div>
   <div class="grp"><button class="row" id="exp"><span><span class="ms">upload</span></span>خروجی گرفتن از اطلاعات</button><label class="row"><span><span class="ms">download</span></span>وارد کردن اطلاعات<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
@@ -347,7 +355,7 @@ html.night #nperm{color:#e59a86!important}
   <div class="top"><h2>تنظیمات</h2><button class="ic" data-back>→</button></div>
   <div class="grp" style="margin-bottom:14px"><button class="row" data-go="io"><span><span class="ms">swap_vert</span></span>ورودی و خروجی</button><button class="row" id="quit"><span><span class="ms">power_settings_new</span></span>بستن کامل برنامه</button></div>
   <div class="sl2t">عبادت و خودسازی</div>
-  <div class="grp"><button class="row" data-go="times"><span><span class="ms">schedule</span></span>اوقات شرعی</button><button class="row" data-go="hesab"><span><span class="ms">favorite</span></span>محاسبه نفس</button><button class="row" data-go="tark"><span><span class="ms">smoke_free</span></span>ترک گناه</button><button class="row" data-go="chart"><span><span class="ms">bar_chart</span></span>نمودار پیشرفت</button></div>
+  <div class="grp"><button class="row" data-go="times"><span><span class="ms">schedule</span></span>اوقات شرعی</button><button class="row" data-go="shokr"><span><span class="ms">volunteer_activism</span></span>شکرگزاری</button><button class="row" data-go="hesab"><span><span class="ms">favorite</span></span>محاسبه نفس</button><button class="row" data-go="tark"><span><span class="ms">smoke_free</span></span>ترک گناه</button><button class="row" data-go="chart"><span><span class="ms">bar_chart</span></span>نمودار پیشرفت</button></div>
   <div class="sl2t">دانستنی‌ها</div>
   <div class="grp"><button class="row" data-go="occ"><span><span class="ms">calendar_month</span></span>مناسبت‌های مذهبی</button><button class="row" data-go="ulama"><span><span class="ms">person</span></span>داستان زندگی علما</button></div>
   <div class="sl2t">برنامه</div>
@@ -505,10 +513,11 @@ function pageOf(i){var lo=0,hi=603;while(lo<hi){var m=(lo+hi+1)>>1;if(M.p[m]<=i)
 function juzOf(i){var j=0;while(j<29&&M.j[j+1]<=i)j++;return j+1}
 async function show(p,dir,at){
   await ready;p=Math.max(1,Math.min(604,p));if(!Q.v2){Q.v2=1;Q.inl=1}
-  var i0=at!=null?at:M.p[p-1],s=SU[i0],tr=await getTr(Q.tr),a=M.s[s][2],e=a+M.s[s][1],h='';
+  var i0=at!=null?at:M.p[p-1],s=SU[i0],tr=await getTr(Q.tr),a=M.s[s][2],e=a+M.s[s][1],h=[];
   cur=Q.page=pageOf(i0);save();
-  for(var i=a;i<e;i++)h+='<div class="qi" data-i="'+i+'"><div class="qh">سوره '+M.s[s][0]+' : '+F(AY[i])+'</div><div class="qc">'+(i==a&&s!=0&&s!=8?'<div class="bs qt">'+M.b+'</div>':'')+'<div class="qt qa">'+AR[i]+(M.sj.indexOf(i)>-1?' ۩':'')+'</div>'+(Q.inl?'<div class="tr">'+tr[i]+'</div>':'')+'<div class="qsv">'+svb(Q.bm.indexOf(i)>-1)+'</div></div></div>';
-  var b=$('rbody');b.innerHTML=h;b.style.setProperty('--fs',Q.fs+'px');b.scrollTop=0;
+  for(var i=a;i<e;i++)h.push('<div class="qi" data-i="'+i+'"><div class="qh">سوره '+M.s[s][0]+' : '+F(AY[i])+'</div><div class="qc">'+(i==a&&s!=0&&s!=8?'<div class="bs qt">'+M.b+'</div>':'')+'<div class="qt qa">'+AR[i]+(M.sj.indexOf(i)>-1?' ۩':'')+'</div>'+(Q.inl?'<div class="tr">'+tr[i]+'</div>':'')+'<div class="qsv">'+svb(Q.bm.indexOf(i)>-1)+'</div></div></div>');
+  var b=$('rbody');var n=Math.max(30,i0-a+15),tk=b._tk=(b._tk||0)+1;b.innerHTML=h.slice(0,n).join('');
+  (function more(){if(n<h.length)setTimeout(function(){if(b._tk!==tk)return;b.insertAdjacentHTML('beforeend',h.slice(n,n+=40).join(''));more()},30)})();b.style.setProperty('--fs',Q.fs+'px');b.scrollTop=0;
   $('rsu').textContent=F(s+1)+'. سوره '+M.s[s][0];info(i0);
   if(i0>a)requestAnimationFrame(function(){b.querySelector('[data-i="'+i0+'"]').scrollIntoView()});
 }
@@ -866,5 +875,6 @@ addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fi
 <script src="lock.js"></script>
 <script src="debts.js"></script>
 <script src="tools.js"></script>
+<script src="shokr.js"></script>
 </body>
 </html>

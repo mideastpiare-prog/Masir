@@ -2,7 +2,7 @@
 var K='masir_debts',box=document.getElementById('dbox');
 var D=[];try{D=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-function row(x){return'<div class="dr"><button class="dk'+(x.done?' on':'')+'" data-tick="'+x.id+'"><span class="ms">'+(x.done?'check':'')+'</span></button><div class="nt" dir="auto"><b>'+esc(x.n)+'</b><small>'+esc(x.a)+'</small></div><button class="ic" data-x="'+x.id+'"><span class="ms">close</span></button></div>'}
+function row(x){return'<div class="dr" data-hold="'+x.id+'"><button class="dk'+(x.done?' on':'')+'" data-tick="'+x.id+'"><span class="ms">'+(x.done?'check':'')+'</span></button><div class="nt" dir="auto"><b>'+esc(x.n)+'</b><small>'+esc(x.a)+'</small></div></div>'}
 var G={a:['حق‌الله','عنوان (مثلاً نماز قضا)'],n:['حق‌الناس','نام شخص']},cur='a',adding=false;
 function draw(){
   var all=D.filter(function(x){return x.g==cur}),open=all.filter(function(x){return!x.done}),done=all.filter(function(x){return x.done});
@@ -17,8 +17,8 @@ box.addEventListener('submit',function(e){e.preventDefault();var f=e.target;if(!
 box.addEventListener('click',function(e){
   var g=e.target.closest('[data-g]');if(g){cur=g.dataset.g;draw();return}
   if(e.target.closest('[data-new]')){adding=true;draw();box.querySelector('.df input').focus();return}
-  if(e.target.closest('[data-cancel]')||e.target.classList.contains('dmodal')){adding=false;draw();return}var t=e.target.closest('[data-tick]'),x=e.target.closest('[data-x]');
+  if(e.target.closest('[data-cancel]')||e.target.classList.contains('dmodal')){adding=false;draw();return}var t=e.target.closest('[data-tick]'),x=e.target.closest('.trash');
   if(t){D.forEach(function(i){if(i.id==t.dataset.tick)i.done=!i.done});save()}
-  if(x){if(!x.dataset.sure){x.dataset.sure=1;x.firstChild.textContent='delete';return}D=D.filter(function(i){return i.id!=x.dataset.x});save()}});
+  if(x){D=D.filter(function(i){return i.id!=x.dataset.del});save()}});
 draw();
 })();
