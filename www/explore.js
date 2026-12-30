@@ -28,10 +28,14 @@ var css=`
 #explore input[type=range]::-webkit-slider-runnable-track{height:16px;background:linear-gradient(90deg,#fff var(--p,0%),#fff4 var(--p,0%)) bottom/100% 2px no-repeat}
 #explore input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:16px;opacity:0}
 #explore .side button.on{color:#ffd35a}
-#mini{display:none;align-items:center;gap:8px;background:#1c1c1e;color:#fff;padding:6px 10px;font:700 13px Vazirmatn,sans-serif;cursor:pointer}
+#mini{display:none;position:relative;overflow:hidden;align-items:center;gap:10px;margin:0 12px 8px;padding:8px 10px;background:#fdf9ee;color:#1f4d38;border:1px solid #1f4d3826;border-radius:18px;box-shadow:0 4px 14px #1f4d3820;font:700 13px Vazirmatn,sans-serif;cursor:pointer}
 #mini.on{display:flex}
-#mini>span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#mini button{border:0;background:none;color:#fff;cursor:pointer;padding:4px}
+#mini>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mini button{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#mini [data-m=play]{background:#1f4d38;color:#fff}
+#mini [data-m=close]{opacity:.55}
+#mini:after{content:'';position:absolute;bottom:0;inset-inline-start:0;height:3px;width:var(--p,0%);background:#c9a227}
+html.night #mini{background:#1b241e;color:#e8e4d6;border-color:#ffffff1a;box-shadow:none}
 .xempty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#ccc;line-height:2;padding:0 32px}
 #xbar{position:absolute;z-index:4;left:0;right:0;top:env(safe-area-inset-top,0px);height:0;direction:ltr}
 #xbar button{position:absolute;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -241,7 +245,7 @@ function bind(){
   au.onplay=au.onpause=function(){icon();mini();var c=card();if(c)c.classList.toggle('playing',!au.paused)};
   au.onwaiting=function(){var c=card();if(c)c.classList.add('loading')};
   au.oncanplay=prepare;au.onplaying=function(){var c=card();if(c){c.classList.remove('loading');c.querySelector('.tm').textContent=''}prepare()};
-  au.ontimeupdate=function(){var c=card();if(!c||!au.duration)return;c.querySelector('input').value=au.currentTime/au.duration*1000;c.querySelector('input').style.setProperty('--p',au.currentTime/au.duration*100+'%');c.querySelector('.time').textContent=mm(au.currentTime)+' / '+mm(au.duration)};
+  au.ontimeupdate=function(){var c=card();if(!c||!au.duration)return;mp.style.setProperty('--p',au.currentTime/au.duration*100+'%');c.querySelector('input').value=au.currentTime/au.duration*1000;c.querySelector('input').style.setProperty('--p',au.currentTime/au.duration*100+'%');c.querySelector('.time').textContent=mm(au.currentTime)+' / '+mm(au.duration)};
   au.onerror=function(){var c=card();if(c)c.classList.remove('loading');if(c)c.querySelector('.tm').textContent='این صوت پخش نشد. فایل یا اینترنت را بررسی کنید.'};
   au.onended=function(){var n=feed.querySelector('[data-x="'+(cur+1)+'"]');
     if(!n){icon();mini()}else if($('explore').classList.contains('on'))n.scrollIntoView({behavior:'smooth'});else{load(cur+1);play()}};
