@@ -236,6 +236,8 @@ html.night #nperm{color:#e59a86!important}
 #reader.dk .qsv button.on *{color:#fff}
 </style>
 <script src="i18n.js"></script>
+<style>.dsec{margin-bottom:34px}.dsec h3{margin:6px 0 10px}.df{padding:10px;display:flex;flex-direction:column;gap:8px}.df .sin{width:100%;box-sizing:border-box}.dadd{font:inherit;font-weight:700;padding:12px;border:0;border-radius:12px;background:#1f4d38;color:#fff}
+.dr{display:flex;align-items:center;gap:12px;padding:12px}.dr .nt{flex:1;min-width:0;overflow-wrap:anywhere}.dr small{display:block;opacity:.65}.dk{width:30px;height:30px;flex:none;padding:0;border-radius:50%;border:2px solid #8a9a8c;background:none;color:#fff}.dk.on{background:#1f4d38;border-color:#1f4d38}.dn .nt{opacity:.55}html.night #debts{background:#111813}</style>
 </head>
 <body>
 <div id="sw"></div>
@@ -325,8 +327,13 @@ html.night #nperm{color:#e59a86!important}
   <button class="btn" id="savenote">ذخیره</button>
 </section>
 
-<section class="scr" id="more" data-t="4">
-  <div class="top"><h2>بیشتر</h2><button class="ic"><span class="ms">settings</span></button></div>
+<section class="scr" id="debts" data-t="4">
+  <div class="top"><h2>دیون</h2></div>
+  <div id="dbox"></div>
+</section>
+
+<section class="scr" id="more" data-t="-1">
+  <div class="top"><h2>تنظیمات</h2><button class="ic" data-back>→</button></div>
   <div class="sl2t">عبادت و خودسازی</div>
   <div class="grp"><button class="row" data-go="times"><span><span class="ms">schedule</span></span>اوقات شرعی</button><button class="row" data-go="hesab"><span><span class="ms">favorite</span></span>محاسبه نفس</button><button class="row" data-go="tark"><span><span class="ms">smoke_free</span></span>ترک گناه</button><button class="row" data-go="chart"><span><span class="ms">bar_chart</span></span>نمودار پیشرفت</button></div>
   <div class="sl2t">دانستنی‌ها</div>
@@ -388,7 +395,7 @@ html.night #nperm{color:#e59a86!important}
   <button data-go="daily"><span class="ms">explore</span>برنامه‌ها</button>
   <button data-go="quran"><span class="ms">menu_book</span>مطالعه</button>
   <button data-go="explore"><span class="ms">travel_explore</span>کاوش</button>
-  <button data-go="more"><span class="ms">menu</span>بیشتر</button>
+  <button data-go="debts"><span class="ms">gavel</span>دیون</button>
 </nav>
 <div id="sbg"><div id="sheet"></div></div>
 </div>
@@ -410,6 +417,9 @@ var names={qmain:"قرآن",home:"خانه",daily:"برنامه روزانه",ex
 var app=document.getElementById("app"),tabs=document.getElementById("tabs");
 var NAV=[];
 function go(id,back){
+  var tb=tabs.querySelector('[data-go="'+id+'"]'),sc=document.getElementById(id);
+  if(tb&&!sc.classList.contains('on')&&sc.animate){var r=tb.getBoundingClientRect(),h=innerHeight,p=' at '+(r.left+r.width/2)+'px '+h+'px)';
+    requestAnimationFrame(function(){sc.animate([{clipPath:'circle(40px'+p},{clipPath:'circle('+(h*1.6)+'px'+p}],{duration:320,easing:'ease-out'})})}
   document.querySelectorAll(".scr").forEach(function(e){e.classList.toggle("on",e.id==id)});
   var t=+document.getElementById(id).dataset.t;
   app.classList.toggle("hide-tabs",t<0);
@@ -842,5 +852,6 @@ addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fi
 <script src="explore.js"></script>
 <script src="data.js"></script>
 <script src="lock.js"></script>
+<script src="debts.js"></script>
 </body>
 </html>

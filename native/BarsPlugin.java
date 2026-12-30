@@ -23,7 +23,10 @@ public class BarsPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             Window w = getActivity().getWindow();
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
-            w.setStatusBarColor(top);
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofArgb(w.getStatusBarColor(), top);
+            a.setDuration(320);
+            a.addUpdateListener(v -> w.setStatusBarColor((int) v.getAnimatedValue()));
+            a.start();
             w.setNavigationBarColor(bottom);
             w.getDecorView().setBackgroundColor(top);
             c.setAppearanceLightStatusBars(!darkTop);
