@@ -62,7 +62,7 @@ var css=`
 #app.black #tabs .nv{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #app.black #tabs button.on .nv{transform:scale(1.12)}`;
 /* آیکون‌های ناوبری: همان رسم‌های نوا */
-var NV={home:['M5 10.6 12 4.7l7 5.9V18a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18z','M10 20.5v-3.7a2 2 0 0 1 4 0v3.7'],
+var NV={debts:['M14 4l6 6','M11 7l6 6','M12.5 5.5l-4 4 6 6 4-4','M11.5 12.5L4 20','M13 21h8'],home:['M5 10.6 12 4.7l7 5.9V18a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18z','M10 20.5v-3.7a2 2 0 0 1 4 0v3.7'],
 daily:['M11 5l1.9 5.1L18 12l-5.1 1.9L11 19l-1.9-5.1L4 12l5.1-1.9z','M18.5 3.5v3.5M16.75 5.25h3.5'],
 quran:['M10 3.5h4A5 5 0 0 1 19 8.5v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5z','M9 10.5h6M9 14.5h3.5'],
 explore:['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z','M15.6 8.4l-2 5.2-5.2 2 2-5.2z'],
