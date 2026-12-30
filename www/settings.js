@@ -31,7 +31,7 @@ function view(note){
   var t=get('masir_theme','auto');
   $('sheet').innerHTML='<div class="sht">تنظیمات</div><div class="sl2t">Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div><div class="sl2t">پوسته</div><div class="grp"><div class="seg">'+
    [['light','روشن'],['dark','تاریک'],['auto','مثل گوشی']].map(function(x){return'<button class="opt'+(t==x[0]?' on':'')+'" data-s="theme" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+
-   '</div></div><div class="sl2t">فونت قرآن</div><div class="grp">'+
+   '</div></div>'+(window.MasirSkin?MasirSkin.box():'')+'<div class="sl2t">فونت قرآن</div><div class="grp">'+
    '<button class="opt'+(font?'':' on')+'" data-s="fdef">فونت پیش‌فرض (امیری)</button>'+
    (font?'<button class="opt on" data-s="none" dir="auto">'+esc(font)+'</button>':'')+
    '<button class="opt" data-s="fadd">افزودن فونت از گوشی (TTF، OTF، WOFF)</button><div class="qt" style="font-size:24px;text-align:center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>'+(fnote?'<div class="sl2t">'+fnote+'</div>':'')+
