@@ -188,6 +188,16 @@ html.night #ringc{stroke:#5fa880}
 html.night input[type=range]{accent-color:#c9a45c}
 html.night .art{filter:brightness(.82)}
 html.night #nperm{color:#e59a86!important}
+#hread{background:linear-gradient(#fbf7ec,#f3ecda);padding:calc(env(safe-area-inset-top,0px) + 10px) 0 0;overflow:hidden}
+#hbody{flex:1 1 0;min-height:0;overflow-y:auto;padding:6px 22px 18px}
+#hs{margin:8px 0;width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--card);font:14px Vazirmatn,sans-serif;color:var(--ink)}
+#hlist>.opt{background:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:14px 4px;text-align:right;width:100%}
+#hlist small{float:left}
+.hn{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+.hr{display:block;color:var(--mut);font-size:11px}
+html.night #hread,html.night #hread .rbot{background:#111813}
+html.night #dmain{background:#111813}
+html.night #hs{background:#222e27}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
@@ -319,7 +329,7 @@ html.night #nperm{color:#e59a86!important}
     <div class="bar"><i id="qbar2" style="width:0%"></i></div>
     <button class="btn" style="margin-top:20px;width:70%" onclick="document.getElementById('readon').click()">ادامه مطالعه</button>
   </div>
-  <div class="tiles" style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px"><div data-go="qmain" role="button" style="cursor:pointer"><b><span class="ms">auto_stories</span></b>قرآن</div><div><b><span class="ms">menu_book</span></b>نهج‌البلاغه</div><div><b><span class="ms">history_edu</span></b>صحیفه سجادیه</div><div><b><span class="ms">volunteer_activism</span></b>دعاها و زیارات</div></div>
+  <div class="tiles" style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px"><div data-go="qmain" role="button" style="cursor:pointer"><b><span class="ms">auto_stories</span></b>قرآن</div><div><b><span class="ms">menu_book</span></b>نهج‌البلاغه</div><div><b><span class="ms">history_edu</span></b>صحیفه سجادیه</div><div data-go="dmain" role="button" style="cursor:pointer"><b><span class="ms">volunteer_activism</span></b>دعاها و احادیث</div></div>
 </section>
 
 <section class="scr" id="qmain" data-t="-1">
@@ -328,6 +338,19 @@ html.night #nperm{color:#e59a86!important}
   <input id="qs" type="search" placeholder="جستجوی سوره">
   <div class="tb" id="qtabs"><button class="opt on" data-q="s">سوره‌ها</button><button class="opt" data-q="j">جزءها</button><button class="opt" data-q="b">ذخیره‌شده‌ها</button></div>
   <div id="qlist"></div>
+</section>
+
+<section class="scr" id="dmain" data-t="-1">
+  <div class="top"><h2>دعاها و احادیث</h2><button class="ic" data-back>→</button></div>
+  <div class="tb" id="dtab"><button class="opt" data-t="d">دعاها</button><button class="opt" data-t="h">احادیث</button><button class="opt" data-t="s">ذخیره‌شده‌ها</button></div>
+  <button id="hcont" class="btn" style="flex:none;text-align:right"><small>ادامه مطالعه</small><br><b id="hlb"></b> <span id="hlp"></span></button>
+  <input id="hs" type="search" placeholder="جستجو در احادیث">
+  <div id="hlist"></div><button id="hgo" data-go="hread" hidden></button>
+</section>
+<section class="scr" id="hread" data-t="-1">
+  <div class="rtop"><button class="ic" data-back>→</button><div class="rt"><b id="hsu"></b><span id="hinfo"></span></div><span><button class="ic" id="hsmall">ا−</button><button class="ic" id="hbig">ا+</button></span></div>
+  <div id="hbody"></div>
+  <div class="rbot"><div class="bar"><i id="hpb"></i></div><button class="ic" id="hnext"><span class="ms">chevron_left</span></button><button class="pgb" id="hpg"></button><button class="ic" id="hprev"><span class="ms">chevron_right</span></button></div>
 </section>
 
 <section class="scr" id="hesab" data-t="-1">
@@ -885,6 +908,8 @@ addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);fi
 <script src="debts.js"></script>
 <script src="tools.js"></script>
 <script src="shokr.js"></script>
+<script src="hadith/index.js"></script>
+<script src="hadith.js"></script>
 <script src="theme.js"></script>
 </body>
 </html>
