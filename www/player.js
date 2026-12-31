@@ -15,12 +15,15 @@ window.NativeAudio=function(queue){
       if(sent===src)return P.control({action:'resume'});
       sent=src;var q=queue(),i=q.findIndex(function(x){return x.url===src});
       if(a.onplay)a.onplay();
+      P.control({loop:loop,muted:muted});
       return P.play({items:q,index:Math.max(0,i)});
     },
     pause:function(){if(!src)return;paused=true;P.control({action:'pause'});if(a.onpause)a.onpause()},
     sync:function(){if(sent)P.queue({items:queue()})}
   };
   function apply(s){
+    if(s.url&&window.MasirQA&&MasirQA.owns(s.url)){
+      a.external=s.playing;paused=true;sent='';if(a.onforeign)a.onforeign();return}
     if(!src){a.external=!!s.url&&s.playing;return}
     if(s.url&&s.url!==src){
       if(s.event!=='track'&&s.event!=='state')return;

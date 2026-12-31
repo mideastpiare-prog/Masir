@@ -250,6 +250,7 @@ function bind(){
   au.onended=function(){var n=feed.querySelector('[data-x="'+(cur+1)+'"]');
     if(!n){icon();mini()}else if($('explore').classList.contains('on'))n.scrollIntoView({behavior:'smooth'});else{load(cur+1);play()}};
 }
+if(NA)NA.onforeign=function(){closed=true;var c=card();if(c)c.classList.remove('playing');icon();mini()};
 if(NA)NA.ontrack=function(u){
   var i=list.findIndex(function(r){return source(r)===u});if(i<0)return;
   var c=card();if(c)c.classList.remove('playing','loading');cur=i;mark(list[i]);
