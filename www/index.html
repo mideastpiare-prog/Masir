@@ -975,10 +975,14 @@ html:not(.night) #home .pill,html:not(.night) #hplan{background:#fff;border:1px 
 #hplan{margin-top:4px;padding:14px 16px;border-radius:16px;box-shadow:0 3px 12px #0000000d}
 </style>
 <style>
-#home .pill{width:100%;margin:0 0 9px;min-height:52px;padding:8px 14px;border:0;border-radius:18px;font-size:14px;box-shadow:0 3px 10px #0000001a}
+#home .pill{width:100%;margin:0 0 10px;min-height:60px;padding:9px 16px 9px 20px;border:0;border-radius:99px;font-size:15px;font-weight:500;box-shadow:0 3px 12px #0000001a;flex:none}
+html:not(.night) #home .pill{background:#fff;border:0}
 #home .pl{gap:12px}
-#home .pic{width:28px;height:28px;background:none}
-#home .pic svg{width:23px;height:23px;stroke:var(--mut)}
+#home .pic{width:42px;height:42px;background:var(--g,#135c36)}
+#home .pic svg{width:24px;height:24px;stroke:#f3e9b8}
+#home .pic .ms{font-size:24px;color:#f3e9b8}
+#home .pill>span:last-child{font-size:22px;line-height:1;color:var(--g,#135c36)}
+html.night #home .pill>span:last-child{color:#8fc7a4}
 </style>
 <script src="quranaudio.js"></script>
 <script src="reels.js"></script>
