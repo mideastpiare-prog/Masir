@@ -49,7 +49,7 @@ var mem=new WeakMap();
 function swap(el,key,get,set,fn){var cur=get();if(cur==null)return;var m=mem.get(el)||{};mem.set(el,m);
  var r=m[key];if(!r||cur!==r.out)r=m[key]={src:cur};r.out=fn(r.src);if(r.out!==cur)set(r.out)}
 function paint(el){
- if(el.nodeType!=1||el.tagName=='SCRIPT'||el.closest('#skinbox,#bgbox,#boot,#boot+style'))return;
+ if(el.nodeType!=1||el.tagName=='SCRIPT'||(el.tagName!='STYLE'&&!['style','fill','stroke','stop-color'].some(function(a){return/#|rgb/.test(el.getAttribute(a))}))||el.closest('#skinbox,#bgbox,#boot,#boot+style'))return;
  if(el.tagName=='STYLE')return swap(el,'css',function(){return el.textContent},function(v){el.textContent=v},css);
  ['style','fill','stroke','stop-color'].forEach(function(a){
   swap(el,a,function(){return el.getAttribute(a)},function(v){el.setAttribute(a,v)},function(s){

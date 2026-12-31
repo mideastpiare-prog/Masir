@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>مسیر</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&family=Aref+Ruqaa:wght@700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Markazi+Text:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#1f4d36;--gd:#0f2c20;--cream:#f6f0e4;--card:#fffaf0;--ink:#1d2a22;--mut:#7a8478;--line:#e4dccb;color-scheme:light;box-sizing:border-box}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -364,7 +364,7 @@ setTimeout(hide,6000)})();</script>
     <div class="bar"><i id="qbar2" style="width:0%"></i></div>
     <button class="btn" style="margin-top:20px;width:70%" onclick="document.getElementById('readon').click()">ادامه مطالعه</button>
   </div>
-  <div class="tiles" style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px"><div data-go="qmain" role="button" style="cursor:pointer"><b><span class="ms">auto_stories</span></b>قرآن</div><div><b><span class="ms">menu_book</span></b>نهج‌البلاغه</div><div><b><span class="ms">history_edu</span></b>صحیفه سجادیه</div><div data-go="dmain" role="button" style="cursor:pointer"><b><span class="ms">volunteer_activism</span></b>دعاها و احادیث</div></div>
+  <div class="tiles" style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px"><div data-go="qmain" role="button" style="cursor:pointer"><b><span class="ms">auto_stories</span></b>قرآن</div><div data-book="nahj" role="button"><b><span class="ms">menu_book</span></b>نهج‌البلاغه</div><div data-book="sahifeh" role="button"><b><span class="ms">history_edu</span></b>صحیفه سجادیه</div><div data-go="dmain" role="button" style="cursor:pointer"><b><span class="ms">volunteer_activism</span></b>دعاها و احادیث</div><div class="bkwide" data-book="doa" role="button"><b><span class="ms">auto_awesome</span></b>پنج دعای مجالس</div></div>
 </section>
 
 <section class="scr" id="qmain" data-t="-1">
@@ -674,13 +674,15 @@ function times(y,m,d,lat,lng){
   var ang=function(a,t,ccw){var dec=sunPos(J+t).d,h=acos((-sin(a)-sin(dec)*sin(lat))/(cos(dec)*cos(lat)))/15;return mid(t)+(ccw?-h:h)};
   var t={f:5/24,sr:6/24,dh:.5,ss:18/24,mg:18/24};
   for(var k=0;k<2;k++){var o={f:ang(17.7,t.f,1),sr:ang(.833,t.sr,1),dh:mid(t.dh),ss:ang(.833,t.ss),mg:ang(4.5,t.mg)};for(var x in o)t[x]=o[x]/24}
-  var z=3.5-lng/15;for(x in t)t[x]=t[x]*24+z;
+  var z=tz(y,m,d)-lng/15;for(x in t)t[x]=t[x]*24+z;
   t.mn=t.ss+fh(t.f-t.ss)/2;return t}
 
 var P=S.pt=Object.assign({city:0,on:{f:1,dh:1,mg:1},pre:10},S.pt||{});
 var NM={f:'اذان صبح',sr:'طلوع آفتاب',dh:'اذان ظهر',ss:'غروب آفتاب',mg:'اذان مغرب',mn:'نیمه‌شب شرعی'},ORD=['f','sr','dh','ss','mg','mn'],AZ={f:1,dh:1,mg:1};
 function loc(){return P.city=='gps'&&P.g?{n:'موقعیت من',lat:P.g[0],lng:P.g[1]}:{n:C[P.city][0],lat:C[P.city][1],lng:C[P.city][2]}}
-function now(){return new Date(Date.now()+12600000)}
+function away(){return P.city=='gps'&&P.g&&Intl.DateTimeFormat().resolvedOptions().timeZone!='Asia/Tehran'}
+function tz(y,m,d){return away()?-new Date(y,m-1,d,12).getTimezoneOffset()/60:3.5}
+function now(){var n=new Date();return new Date(n.getTime()+tz(n.getFullYear(),n.getMonth()+1,n.getDate())*36e5)}
 function day(o){var n=new Date(now().getTime()+o*864e5),L=loc();return times(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate(),L.lat,L.lng)}
 function nxt(){var t=day(0),n=now(),h=n.getUTCHours()+n.getUTCMinutes()/60+n.getUTCSeconds()/3600,k=['f','dh','mg'].filter(function(x){return t[x]>h})[0];if(k)return{k:k,h:t[k],d:t[k]-h};var t2=day(1);return{k:'f',h:t2.f,d:t2.f+24-h}}
 function ft(h){var m=((Math.round(h*60)%1440)+1440)%1440;return F(('0'+(m/60|0)).slice(-2)+':'+('0'+m%60).slice(-2))}
@@ -688,7 +690,7 @@ function cd(d){var m=Math.floor(d*60),hh=m/60|0,mm=m%60;return hh?F(hh)+' ساع
 function prender(){
   var t=day(0),x=nxt();
   $('pcn').textContent=loc().n;
-  try{$('pdate').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Tehran'}).format(new Date())}catch(e){}
+  try{$('pdate').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',timeZone:away()?undefined:'Asia/Tehran'}).format(new Date())}catch(e){}
   $('pnl').textContent='نماز بعدی، '+NM[x.k];$('pnt').textContent=ft(x.h);$('pnc').textContent=cd(x.d)+' دیگر';
   $('plist').innerHTML=ORD.map(function(k){return '<div class="pr'+(k==x.k?' nx':'')+'"><span class="pn">'+NM[k]+'</span><span class="pt">'+ft(t[k])+'</span>'+(AZ[k]?'<button class="pb'+(P.on[k]?' on':'')+'" data-pk="'+k+'"><span class="ms">'+(P.on[k]?'notifications':'notifications_off')+'</span></button>':'<span class="pb"></span>')+'</div>'}).join('');
   $('ppre').querySelector('b').textContent=P.pre?F(P.pre)+' دقیقه':'همزمان با اذان';
@@ -706,8 +708,8 @@ $('plist').onclick=function(e){var b=e.target.closest('[data-pk]');if(b){P.on[b.
 $('ppre').onclick=function(){var o=[0,5,10,15,30,45];P.pre=o[(o.indexOf(P.pre)+1)%o.length];save();prender()};
 window.msPrayer=function(){
   var out=[],t0=Date.now();
-  for(var o=0;o<14;o++){
-    var t=day(o),n=new Date(now().getTime()+o*864e5),b=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())-12600000;
+  for(var o=0;o<30;o++){
+    var t=day(o),n=new Date(now().getTime()+o*864e5),b=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())-tz(n.getUTCFullYear(),n.getUTCMonth()+1,n.getUTCDate())*36e5;
     ['f','dh','mg'].forEach(function(k,j){
       if(!P.on[k])return;
       var ms=b+t[k]*3600000,base=2000+o*10+j*2;
@@ -980,18 +982,19 @@ html:not(.night) #home,html:not(.night) #home .pill,html:not(.night) #hplan{back
 html:not(.night) #home{background:var(--cream)}
 #home .pl{gap:12px}
 #home .pic{width:38px;height:38px;background:var(--g,#135c36)}
-#home .pic svg{width:24px;height:24px;stroke:#f3e9b8}
-#home .pic .ms{font-size:24px;color:#f3e9b8}
+#home .pic svg{width:24px;height:24px;stroke:#fff}
+#home .pic .ms{font-size:24px;color:#fff}
 #home .pill>span:last-child{font-size:22px;line-height:1;color:var(--g,#135c36)}
 html.night #home .pill>span:last-child{color:#8fc7a4}
 #home .ring{margin:0 auto 14px}
-#home .ring,#home .ring svg{width:160px;height:160px}
+#home .ring,#home .ring svg{width:200px;height:200px}
+#home .ring b{font-size:56px}
 #home .top{margin-bottom:6px}
 #home .ring>div{line-height:1.5}
 #home .ring b{line-height:1.2}
 #home #hplan{padding:10px 16px}
-#home #hplan .chk{padding:7px 4px}
-#home .quote{margin:10px 0 0}
+#home #hplan .chk{padding:4px}
+#home .quote{margin:4px 0 0;line-height:1.6}
 </style>
 <script src="quranaudio.js"></script>
 <script src="reels.js"></script>
@@ -1007,5 +1010,6 @@ html.night #home .pill>span:last-child{color:#8fc7a4}
 <script src="hadith/index.js"></script>
 <script src="hadith.js"></script>
 <script src="theme.js"></script>
+<script src="books.js"></script>
 </body>
 </html>

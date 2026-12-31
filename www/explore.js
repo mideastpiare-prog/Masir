@@ -246,9 +246,23 @@ function bind(){
   au.onwaiting=function(){var c=card();if(c)c.classList.add('loading')};
   au.oncanplay=prepare;au.onplaying=function(){var c=card();if(c){c.classList.remove('loading');c.querySelector('.tm').textContent=''}prepare()};
   au.ontimeupdate=function(){var c=card();if(!c||!au.duration)return;mp.style.setProperty('--p',au.currentTime/au.duration*100+'%');c.querySelector('input').value=au.currentTime/au.duration*1000;c.querySelector('input').style.setProperty('--p',au.currentTime/au.duration*100+'%');c.querySelector('.time').textContent=mm(au.currentTime)+' / '+mm(au.duration)};
-  au.onerror=function(){var c=card();if(c)c.classList.remove('loading');if(c)c.querySelector('.tm').textContent='این صوت پخش نشد. فایل یا اینترنت را بررسی کنید.'};
+  au.onerror=function(){var r=list[cur];if(r&&!r.retried){r.retried=1;retry(r)}else fail()};
   au.onended=function(){var n=feed.querySelector('[data-x="'+(cur+1)+'"]');
     if(!n){icon();mini()}else if($('explore').classList.contains('on'))n.scrollIntoView({behavior:'smooth'});else{load(cur+1);play()}};
+  if(au.error)au.onerror();
+}
+function fail(){var c=card();if(c){c.classList.remove('loading');c.querySelector('.tm').textContent='این صوت پخش نشد. فایل یا اینترنت را بررسی کنید.'}}
+/* فایل آفلاینِ گم‌شده یا نشانی منقضی: یک بار دیگر با نشانی تازه */
+function retry(r){
+  var l=likes[r.id],next;
+  if(l&&l.file){delete l.file;keep();next=Promise.resolve(r.src)}
+  else next=kashoob('action=details&id='+encodeURIComponent(r.id.slice(1))).then(function(y){return deep(y,MP3)});
+  next.then(function(u){
+    if(!u)throw 0;
+    r.src=urls[r.id.slice(1)]=u;save_('masir_kurls',urls);if(likes[r.id]){likes[r.id].src=u;keep()}
+    if(list[cur]!==r)return;
+    au.src=source(r);play();
+  }).catch(function(){if(list[cur]===r)fail()});
 }
 if(NA)NA.onforeign=function(){closed=true;var c=card();if(c)c.classList.remove('playing');icon();mini()};
 if(NA)NA.ontrack=function(u){

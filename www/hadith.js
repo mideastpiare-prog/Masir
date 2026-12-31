@@ -17,12 +17,12 @@ function list(){
  $('hs').style.display=tab=='d'?'none':'';
  $('hcont').style.display=tab=='h'&&last&&B[last[0]]?'block':'none';
  if(last&&B[last[0]]){$('hlb').textContent=B[last[0]][0];$('hlp').textContent='صفحه '+(last[1]+1)}
- if(tab=='d'){L.innerHTML='<div class="quote">متن دعاها و زیارات هنوز اضافه نشده است.</div>';return}
+ if(tab=='d'){L.innerHTML='<button class="opt" data-book="doa">پنج دعای مجالس<small>عاشورا، توسل، کمیل، ندبه، سمات</small></button>';return}
  if(tab=='s'){var ids=saved.map(function(k){return k.split(':').map(Number)});
   L.innerHTML=ids.length?'':'<div class="quote">هنوز حدیثی ذخیره نکرده‌اید.</div>';
   Promise.all(ids.map(function(x){return load(x[0])})).then(function(){if(my!=seq)return;
    L.innerHTML+=ids.map(function(x){var h=data[x[0]].find(function(h){return h[0]==x[1]});return h?card(x[0],h):''}).join('')});return}
- if(q.length<3){L.innerHTML=B.map(function(b,i){return'<button class="opt" data-book="'+i+'">'+esc(b[0])+'<small>'+b[1]+' حدیث</small></button>'}).join('');return}
+ if(q.length<3){L.innerHTML=B.map(function(b,i){return'<button class="opt" data-hb="'+i+'">'+esc(b[0])+'<small>'+b[1]+' حدیث</small></button>'}).join('');return}
  L.innerHTML='<div class="quote">در حال جستجو…</div>';
  Promise.all(B.map(function(b,i){return load(i)})).then(function(){if(my!=seq)return;var out=[];
   for(var i=0;i<B.length&&out.length<50;i++)for(var j=0;j<data[i].length&&out.length<50;j++){var h=data[i][j];if(norm(h[1]+' '+h[2]).indexOf(q)>=0)out.push(card(i,h))}
@@ -32,8 +32,8 @@ function show(){var l=data[cur],max=Math.ceil(l.length/N)-1;page=Math.max(0,Math
  $('hbody').innerHTML=l.slice(page*N,page*N+N).map(function(h){return card(cur,h)}).join('');$('hbody').scrollTop=0;
  $('hpg').textContent=(page+1)+' / '+(max+1);$('hpb').style.width=(page+1)/(max+1)*100+'%';put('masir_hlast',[cur,page])}
 function open(b,p){load(b).then(function(){cur=b;page=p;show();document.querySelector('#hgo').click()})}
-$('dmain').addEventListener('click',function(e){var t=e.target.closest('[data-t]'),b=e.target.closest('[data-book]');
- if(t&&t!==$('dmain')){tab=t.dataset.t;list()}else if(b){var i=+b.dataset.book,l=get('masir_hlast',null);open(i,l&&l[0]==i?l[1]:0)}
+$('dmain').addEventListener('click',function(e){var t=e.target.closest('[data-t]'),b=e.target.closest('[data-hb]');
+ if(t&&t!==$('dmain')){tab=t.dataset.t;list()}else if(b){var i=+b.dataset.hb,l=get('masir_hlast',null);open(i,l&&l[0]==i?l[1]:0)}
  else if(e.target.closest('#hcont')){var x=get('masir_hlast');open(x[0],x[1])}});
 document.addEventListener('click',function(e){var s=e.target.closest('[data-save]');
  if(s){var k=s.dataset.save,i=saved.indexOf(k);i<0?saved.push(k):saved.splice(i,1);put('masir_hsaved',saved);s.textContent=i<0?'★':'☆';return}
