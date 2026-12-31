@@ -4,23 +4,24 @@ var C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.
 var row=document.querySelector('[data-lock]');
 function get(){try{return JSON.parse(localStorage.getItem('masir_pin'))}catch(e){return null}}
 function put(v){if(v)localStorage.setItem('masir_pin',JSON.stringify(v));else localStorage.removeItem('masir_pin');label()}
-function label(){row.querySelector('b').textContent=get()?'روشن':'خاموش'}
+function label(){row.querySelector('.sw').setAttribute('aria-checked',!!get())}
 function hash(pin,salt){var e=new TextEncoder();
   return crypto.subtle.importKey('raw',e.encode(pin),'PBKDF2',false,['deriveBits']).then(function(k){
     return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:150000},k,256)}).then(function(b){return Array.from(new Uint8Array(b)).join('.')})}
-var box=document.createElement('div');
-box.style.cssText='position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#f6f0e4;color:#1d2a22;font:700 17px Vazirmatn,sans-serif;text-align:center';
-document.body.appendChild(box);
+var box=document.createElement('div');box.id='lockbox';document.body.appendChild(box);
 var asking=false,locked=false,left=0;
-function btn(t,id,extra){return'<button data-k="'+id+'" style="border:0;border-radius:16px;background:#fffaf0;color:#1f4d36;font:700 17px Vazirmatn,sans-serif;padding:13px;'+(extra||'width:70%')+'">'+t+'</button>'}
+function btn(t,id){return'<button type="button" data-k="'+id+'">'+t+'</button>'}
+var LOGO='<img src="logo.png" alt="">';
 function hide(){box.style.display='none';locked=false}
-function screen(h,fn){box.innerHTML=h;box.style.display='flex';box.onclick=function(e){var b=e.target.closest('[data-k]');if(b)fn(b.dataset.k)}}
+function screen(h,fn){box.innerHTML='<div class="lw">'+h+'</div>';box.style.display='flex';box.onclick=function(e){var b=e.target.closest('[data-k]');if(b)fn(b.dataset.k)}}
 /* صفحه‌کلید رمز */
 function keypad(title,o,done){
   var v='',busy=false;
   function draw(note){
-    screen('<div>'+title+'</div><div dir="ltr" style="font-size:28px;height:36px;letter-spacing:8px">'+'●'.repeat(v.length)+'</div><div style="font-size:13px;color:#a33;min-height:20px">'+(note||'')+'</div>'+
-      '<div dir="ltr" style="display:grid;grid-template-columns:repeat(3,72px);gap:10px">'+['1','2','3','4','5','6','7','8','9','del','0','ok'].map(function(k){return btn(k=='del'?'⌫':k=='ok'?'✓':k,k,'height:60px')}).join('')+'</div>'+
+    var dots='';for(var i=0;i<Math.max(4,v.length);i++)dots+='<i'+(i<v.length?' class="f"':'')+'></i>';
+    var lang=window.MasirLang?MasirLang.get():'fa';
+    screen(LOGO+'<div>'+title+'</div><div class="ldots" dir="ltr">'+dots+'</div><div class="lerr">'+(note||'')+'</div>'+
+      '<div class="lkeys" dir="ltr">'+['1','2','3','4','5','6','7','8','9','del','0','ok'].map(function(k){return btn(k=='del'?'⌫':k=='ok'?'✓':lang=='fa'?'۰۱۲۳۴۵۶۷۸۹'[k]:k,k)}).join('')+'</div>'+
       (o.bio?btn('ورود با اثر انگشت','bio'):'')+(o.forgot?btn('رمز را فراموش کرده‌ام','forgot'):'')+(o.cancel?btn('انصراف','cancel'):''),press);
   }
   function press(k){
@@ -63,14 +64,18 @@ function lock(){
 }
 function menu(){
   var s=get();
-  screen('<div>رمز ورود</div>'+btn('تغییر رمز','new')+(P?btn('ورود با اثر انگشت: '+(s.bio?'روشن':'خاموش'),'bio'):'')+btn('حذف رمز','off')+btn('بستن','close'),function(k){
+  screen(LOGO+'<div>رمز ورود</div><div class="lcard">'+btn('تغییر رمز','new')+(P?btn('ورود با اثر انگشت<span class="sw" aria-checked="'+!!s.bio+'"><i></i></span>','bio'):'')+btn('حذف رمز','off')+'</div>'+btn('بستن','close'),function(k){
     if(k=='new')create();
     else if(k=='bio'){s.bio=!s.bio;put(s);menu()}
     else if(k=='off'){put(null);hide()}
     else hide();
   });
 }
-row.onclick=function(){if(get())check({cancel:1},menu);else create()};
+row.onclick=function(e){
+  if(!get())create();
+  else if(e.target.closest('.sw'))check({cancel:1},function(){put(null);hide()});
+  else check({cancel:1},menu);
+};
 document.addEventListener('visibilitychange',function(){
   if(asking)return;
   if(document.hidden){if(!left&&!locked)left=Date.now()}

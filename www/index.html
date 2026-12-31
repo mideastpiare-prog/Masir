@@ -260,7 +260,29 @@ html.night #hs{background:#222e27}
 .lhead{display:flex;justify-content:space-between;margin:8px 4px}.lset{flex:none;font:inherit;font-size:13px;padding:6px 10px;border-radius:99px;border:1px solid #8a9a8c;background:none;color:inherit}
 .lseg{display:flex;gap:8px}.lseg label{flex:1}.lseg input{position:absolute;opacity:0}.lseg span{display:block;text-align:center;padding:10px 4px;border-radius:12px;border:1px solid #8a9a8c77}.lseg input:checked+span{background:#1f4d38;color:#fff}.lseg input:focus-visible+span{outline:2px solid #c9a227}
 .lpick{display:flex;gap:8px}.lpick .sin{flex:1;min-width:0}.dmodal form{max-height:80vh;overflow-y:auto}</style>
-<style>:root{color-scheme:light}#chella,#tark,#quran,#qmain,#hesab{background:var(--cream)}</style></head>
+<style>:root{color-scheme:light}#chella,#tark,#quran,#qmain,#hesab{background:var(--cream)}</style><style>#more .grp{margin-bottom:6px;flex:none}#more>.sl2t{margin:14px 6px 6px;font-weight:700}
+#more .row{padding:11px 14px;gap:12px;font-size:15px}
+#more .row>span:first-child{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#1f4d3814}
+#more #quit,#more #quit .ms{color:crimson}#more #quit>span:first-child{background:#dc143c14}
+.sw{margin-inline-start:auto;flex:none;width:52px;height:30px;border-radius:30px;background:crimson;position:relative;transition:background .2s}
+.row .sw i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 1px 3px #0005;transition:inset-inline-start .2s}
+.sw[aria-checked=true]{background:seagreen}.row .sw[aria-checked=true] i{inset-inline-start:25px}
+#lockbox{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;overflow-y:auto;background:#f6f0e4;color:#1d2a22;font:700 16px Vazirmatn,sans-serif;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#lockbox .lw{margin:auto;width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#lockbox button{font:700 15px Vazirmatn,sans-serif;border:0;cursor:pointer;color:#1f4d38;background:none}
+#lockbox img{width:76px;height:76px;border-radius:22px;box-shadow:0 8px 20px #04584a40}
+.ldots{display:flex;gap:14px;height:18px;align-items:center}.ldots i{width:14px;height:14px;border-radius:50%;border:2px solid #1f4d38}.ldots i.f{background:#1f4d38}
+.lerr{min-height:22px;font-size:13px;color:crimson}
+.lkeys{display:grid;grid-template-columns:repeat(3,min(72px,11vh));gap:min(16px,1.8vh) 22px}
+#lockbox .lkeys button{aspect-ratio:1;border-radius:50%;background:#fffaf0;font-size:24px;box-shadow:0 2px 8px #1f4d381f;padding:0;display:flex;align-items:center;justify-content:center}
+#lockbox .lkeys button:active{background:#1f4d3826}#lockbox .lkeys [data-k=ok]{background:#1f4d38;color:white}
+#lockbox .lcard{width:100%;background:#fffaf0;border-radius:20px;overflow:hidden;box-shadow:0 2px 10px #1f4d3814}
+#lockbox .lcard button{width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid #1f4d3814;text-align:right}
+#lockbox .lcard button .sw{width:52px}#lockbox .lcard [data-k=off]{color:crimson}
+#lockbox .lcard .sw i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:white}#lockbox .lcard .sw[aria-checked=true] i{inset-inline-start:25px}
+html.night #lockbox{background:#111813;color:#e8e4d6}html.night #lockbox button{color:#d6e5da}html.night #lockbox .lkeys button,html.night #lockbox .lcard{background:#1d2721}html.night #lockbox .lkeys [data-k=ok]{background:seagreen}
+</style>
+</head>
 <body>
 <div id="boot"><i></i><i></i><i></i><i></i><i></i></div>
 <style>#boot{position:fixed;inset:0;z-index:99999;display:flex;gap:7px;align-items:center;justify-content:center;background:#fff;direction:ltr}
@@ -396,14 +418,18 @@ setTimeout(hide,6000)})();</script>
 
 <section class="scr" id="more" data-t="-1">
   <div class="top"><h2>تنظیمات</h2><button class="ic" data-back>→</button></div>
-  <div class="grp" style="margin-bottom:14px"><button class="row" data-go="io"><span><span class="ms">swap_vert</span></span>ورودی و خروجی</button><button class="row" id="quit"><span><span class="ms">power_settings_new</span></span>بستن کامل برنامه</button></div>
+  <div class="sl2t">ظاهر</div>
+  <div class="grp"><button class="row" data-look><span><span class="ms">palette</span></span>پوسته</button><button class="row" data-settings><span><span class="ms">text_fields</span></span>زبان و فونت</button></div>
+  <div class="sl2t">امنیت و یادآوری</div>
+  <div class="grp"><button class="row" data-lock><span><span class="ms">lock</span></span>رمز ورود<span class="sw" role="switch" aria-label="رمز ورود"><i></i></span></button><button class="row" data-go="remind"><span><span class="ms">notifications</span></span>یادآوری‌ها</button></div>
   <div class="sl2t">عبادت و خودسازی</div>
   <div class="grp"><button class="row" data-go="times"><span><span class="ms">schedule</span></span>اوقات شرعی</button><button class="row" data-go="shokr"><span><span class="ms">volunteer_activism</span></span>شکرگزاری</button><button class="row" data-go="hesab"><span><span class="ms">favorite</span></span>محاسبه نفس</button><button class="row" data-go="tark"><span><span class="ms">smoke_free</span></span>ترک گناه</button><button class="row" data-go="chart"><span><span class="ms">bar_chart</span></span>نمودار پیشرفت</button></div>
   <div class="sl2t">دانستنی‌ها</div>
   <div class="grp"><button class="row" data-go="occ"><span><span class="ms">calendar_month</span></span>مناسبت‌های مذهبی</button><button class="row" data-go="ulama"><span><span class="ms">person</span></span>داستان زندگی علما</button></div>
+  <div class="sl2t">داده‌ها</div>
+  <div class="grp"><button class="row" data-go="io"><span><span class="ms">swap_vert</span></span>ورودی و خروجی</button><button class="row" data-usage><span><span class="ms">data_usage</span></span>مصرف اینترنت</button></div>
   <div class="sl2t">برنامه</div>
-  <div class="grp"><button class="row" data-go="remind"><span><span class="ms">notifications</span></span>یادآوری‌ها</button><button class="row" data-settings><span><span class="ms">tune</span></span>تنظیمات</button><button class="row" data-usage><span><span class="ms">data_usage</span></span>داده‌ها</button><button class="row" data-lock><span><span class="ms">lock</span></span>رمز ورود: <b></b></button><button class="row" data-about><span><span class="ms">info</span></span>درباره برنامه</button></div>
-  
+  <div class="grp"><button class="row" data-about><span><span class="ms">info</span></span>درباره برنامه</button><button class="row" id="quit"><span><span class="ms">power_settings_new</span></span>بستن کامل برنامه</button></div>
 </section>
 
 <section class="scr" id="explore" data-t="5">

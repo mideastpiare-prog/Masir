@@ -2,6 +2,8 @@ package app.masir.mobile;
 
 import android.app.*;
 import android.content.*;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.*;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -26,6 +28,7 @@ public class PlayerService extends Service {
 
     private MediaPlayer mp;
     private MediaSession session;
+    private Bitmap cover;
     private AudioManager audio;
     private AudioFocusRequest focus;
     private boolean ready, wantPlay, resumeAfterFocus;
@@ -56,6 +59,7 @@ public class PlayerService extends Service {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        cover = BitmapFactory.decodeResource(getResources(), R.drawable.masir_cover);
         audio = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel("player", "پخش صوت", NotificationManager.IMPORTANCE_LOW);
@@ -183,14 +187,15 @@ public class PlayerService extends Service {
         if (t != null) {
             session.setMetadata(new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, t.title)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, t.by)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, t.by.isEmpty() ? "مسیر" : t.by)
+                    .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover)
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, duration()).build());
         }
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                         | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
                         | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_STOP)
-                .addCustomAction("quit", "بستن", android.R.drawable.ic_menu_close_clear_cancel)
+                .addCustomAction("quit", "بستن", R.drawable.ic_p_close)
                 .setState(playing() ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, position(), 1f)
                 .build());
         show();
@@ -210,21 +215,25 @@ public class PlayerService extends Service {
                 ? new Notification.Builder(this, "player") : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat_masir)
                 .setContentTitle(t == null ? "مسیر" : t.title)
-                .setContentText(t == null ? "" : t.by)
+                .setContentText(t == null || t.by.isEmpty() ? "مسیر" : t.by)
+                .setLargeIcon(cover)
+                .setColor(0xFF04584A)
+                .setShowWhen(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(wantPlay)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                         PendingIntent.FLAG_IMMUTABLE))
-                .addAction(action(android.R.drawable.ic_media_previous, "قبلی", "prev"))
-                .addAction(action(wantPlay ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                .addAction(action(R.drawable.ic_p_prev, "قبلی", "prev"))
+                .addAction(action(wantPlay ? R.drawable.ic_p_pause : R.drawable.ic_p_play,
                         wantPlay ? "توقف" : "پخش", "toggle"))
-                .addAction(action(android.R.drawable.ic_media_next, "بعدی", "next"))
-                .addAction(action(android.R.drawable.ic_menu_close_clear_cancel, "بستن", "quit"))
+                .addAction(action(R.drawable.ic_p_next, "بعدی", "next"))
+                .addAction(action(R.drawable.ic_p_close, "بستن", "quit"))
                 .setStyle(new Notification.MediaStyle()
                         .setMediaSession(session.getSessionToken())
                         .setShowActionsInCompactView(0, 1, 2));
+        if (Build.VERSION.SDK_INT >= 26) b.setColorized(true);
         startForeground(41, b.build());
     }
 

@@ -25,13 +25,16 @@ pick.onchange=function(){var f=pick.files[0];pick.value='';if(!f)return;
     function(){fnote='این فایل فونت معتبری نیست.'})}).then(function(){view()});
 };
 function view(note){
-  $('sheet').innerHTML='<div class="sht">تنظیمات</div><div class="sl2t">Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+(window.MasirSkin?MasirSkin.box():'')+'<div class="sl2t">فونت قرآن</div><div class="grp">'+
+  $('sheet').innerHTML='<div class="sht">زبان و فونت</div><div class="sl2t">Language</div><div class="grp"><select class="sin" id="lg">'+MasirLang.list.map(function(x){return'<option value="'+x[0]+'"'+(MasirLang.get()==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+'<div class="sl2t">فونت قرآن</div><div class="grp">'+
    '<button class="opt'+(font?'':' on')+'" data-s="fdef">فونت پیش‌فرض (امیری)</button>'+
    (font?'<button class="opt on" data-s="none" dir="auto">'+esc(font)+'</button>':'')+
    '<button class="opt" data-s="fadd">افزودن فونت از گوشی (TTF، OTF، WOFF)</button><div class="qt" style="font-size:24px;text-align:center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>'+(fnote?'<div class="sl2t">'+fnote+'</div>':'')+
-   '</div><div class="sl2t">توکن کاشوب</div><div class="grp"><input class="sin" id="sk" dir="ltr" value="'+esc(get('masir_kashoob',''))+'" placeholder="توکن"><button class="opt on" data-s="token">ذخیره‌ی توکن</button>'+(note?'<div class="sl2t">'+note+'</div>':'')+'</div>';
+   '</div><details class="grp"><summary>توکن کاشوب (پیشرفته)</summary><input class="sin" id="sk" dir="ltr" value="'+esc(get('masir_kashoob',''))+'" placeholder="توکن"><button class="opt on" data-s="token">ذخیره‌ی توکن</button>'+(note?'<div class="sl2t">'+note+'</div>':'')+'</details>';
+  if(note)$('sheet').querySelector('details').open=true;
 }
-function open(){view();$('sbg').style.display='flex';setTimeout(function(){$('sheet').classList.add('on')},20)}
+function show(){$('sbg').style.display='flex';setTimeout(function(){$('sheet').classList.add('on')},20)}
+function open(){view();show()}
+document.querySelector('[data-look]').onclick=function(){$('sheet').innerHTML='<div class="sht">پوسته</div>'+MasirSkin.box().replace('<div class="sl2t">پوسته</div>','');show()};
 $('sheet').addEventListener('change',function(e){if(e.target.id=='lg')MasirLang.set(e.target.value)});
 $('sheet').addEventListener('click',function(e){
   var b=e.target.closest('[data-s]');if(!b)return;var a=b.dataset.s,v=b.dataset.v;

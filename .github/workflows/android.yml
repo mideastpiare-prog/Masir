@@ -32,7 +32,9 @@ jobs:
           RES=android/app/src/main/res
           mkdir -p $JAVA_DIR $RES/raw $RES/drawable
           cp native/MainActivity.java native/SoundPickerPlugin.java native/DownloaderPlugin.java native/BarsPlugin.java native/OfflinePlugin.java native/DataPlugin.java native/LockPlugin.java native/PlayerPlugin.java native/PlayerService.java $JAVA_DIR/
-          cp native/ic_stat_masir.xml $RES/drawable/
+          cp native/ic_stat_masir.xml native/ic_p_*.xml $RES/drawable/
+          mkdir -p $RES/drawable-nodpi
+          cp native/masir_cover.png $RES/drawable-nodpi/
           python3 tools/make_sounds.py $RES/raw
           ls -l $RES/raw
 
@@ -72,8 +74,8 @@ jobs:
       - name: Set app version
         run: |
           GRADLE=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 30/; s/versionName "1.0"/versionName "1.30.0"/' $GRADLE
-          grep -n 'versionName "1.30.0"' $GRADLE
+          sed -i 's/versionCode 1$/versionCode 31/; s/versionName "1.0"/versionName "1.31.0"/' $GRADLE
+          grep -n 'versionName "1.31.0"' $GRADLE
 
       - name: Bundle fonts for offline use
         run: python3 tools/vendor_fonts.py
