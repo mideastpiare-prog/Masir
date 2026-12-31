@@ -975,14 +975,23 @@ html:not(.night) #home .pill,html:not(.night) #hplan{background:#fff;border:1px 
 #hplan{margin-top:4px;padding:14px 16px;border-radius:16px;box-shadow:0 3px 12px #0000000d}
 </style>
 <style>
-#home .pill{width:100%;margin:0 0 10px;min-height:60px;padding:9px 16px 9px 20px;border:0;border-radius:99px;font-size:15px;font-weight:500;box-shadow:0 3px 12px #0000001a;flex:none}
-html:not(.night) #home .pill{background:#fff;border:0}
+#home .pill{width:100%;margin:0 0 10px;height:58px;min-height:58px;padding:0 16px;border:0;border-radius:18px;font-size:15px;font-weight:500;box-shadow:0 3px 12px #0000001a;flex:none}
+html:not(.night) #home,html:not(.night) #home .pill,html:not(.night) #hplan{background:var(--card);border:0}
+html:not(.night) #home{background:var(--cream)}
 #home .pl{gap:12px}
-#home .pic{width:42px;height:42px;background:var(--g,#135c36)}
+#home .pic{width:38px;height:38px;background:var(--g,#135c36)}
 #home .pic svg{width:24px;height:24px;stroke:#f3e9b8}
 #home .pic .ms{font-size:24px;color:#f3e9b8}
 #home .pill>span:last-child{font-size:22px;line-height:1;color:var(--g,#135c36)}
 html.night #home .pill>span:last-child{color:#8fc7a4}
+#home .ring{margin:0 auto 14px}
+#home .ring,#home .ring svg{width:160px;height:160px}
+#home .top{margin-bottom:6px}
+#home .ring>div{line-height:1.5}
+#home .ring b{line-height:1.2}
+#home #hplan{padding:10px 16px}
+#home #hplan .chk{padding:7px 4px}
+#home .quote{margin:10px 0 0}
 </style>
 <script src="quranaudio.js"></script>
 <script src="reels.js"></script>
