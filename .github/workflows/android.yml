@@ -74,11 +74,16 @@ jobs:
       - name: Set app version
         run: |
           GRADLE=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 42/; s/versionName "1.0"/versionName "1.42.0"/' $GRADLE
-          grep -n 'versionName "1.42.0"' $GRADLE
+          sed -i 's/versionCode 1$/versionCode 43/; s/versionName "1.0"/versionName "1.43.0"/' $GRADLE
+          grep -n 'versionName "1.43.0"' $GRADLE
 
       - name: Bundle fonts for offline use
         run: python3 tools/vendor_fonts.py
+
+      - name: Set book download address
+        run: |
+          rm -rf www/books
+          echo "window.BOOKSRC=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/books/\";" > www/booksrc.js
 
       - name: Sync web assets
         run: npx cap sync android

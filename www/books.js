@@ -38,14 +38,56 @@ var css=document.createElement('style');css.textContent=`
 #bkfoot button{min-width:38px;height:38px;border-radius:12px;background:#1f4d36;color:#fff}
 #bkfoot input{flex:1;min-width:0;accent-color:#1f4d36}
 #bkn{font-size:13px;min-width:62px;text-align:center}
-.tiles [data-book]{cursor:pointer}.tiles .bkwide{grid-column:1/-1}`;
+.tiles [data-book]{cursor:pointer}#bk .bkact{padding:6px 12px;border-radius:99px;background:#1f4d36;color:#fff;font-size:13px}.tiles .bkwide{grid-column:1/-1}`;
 document.head.appendChild(css);
 var box=document.createElement('div');box.id='bk';box.dir='rtl';document.getElementById('app').appendChild(box);
+var SIZE={doa:527018,sahifeh:2803287,'nahj-ar':3570795,'nahj-fa':2353526};
+var have={},db;
+function store(mode,fn){
+  if(!db)db=new Promise(function(ok,no){var r=indexedDB.open('masir_books',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){db=null;no(r.error)}});
+  return db.then(function(d){return new Promise(function(ok,no){var t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=function(){ok(q.result)};t.onerror=t.onabort=function(){no(t.error)}})})}
+function load(n){return store('readonly',function(s){return s.get(n)})}
+function slots(){return book=='nahj'?[['nahj-ar','متن عربی'],['nahj-fa','ترجمه‌ی فارسی']]:[[book,BOOKS[book].t]]}
+function source(n){var u=get('masir_bk_url_'+n,'');return u||(window.BOOKSRC?window.BOOKSRC+n+'.pdf':'')}
+/* نوع فایل از محتوای آن تشخیص داده می‌شود: PDF، Word یا متنی */
+function kind(buf){var b=new Uint8Array(buf,0,Math.min(buf.byteLength,1024)),s=String.fromCharCode.apply(null,b);
+  if(s.indexOf('%PDF')>-1)return'pdf';if(s.slice(0,2)=='PK')return'docx';
+  if((b[0]==255&&b[1]==254)||(b[0]==254&&b[1]==255))return'text';return b.indexOf(0)>-1?'':'text'}
+function decode(buf){var b=new Uint8Array(buf);
+  if(b[0]==255&&b[1]==254)return new TextDecoder('utf-16le').decode(buf);
+  if(b[0]==254&&b[1]==255)return new TextDecoder('utf-16be').decode(buf);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1256').decode(buf)}}
+function docx(buf){var v=new DataView(buf),e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!=0x06054b50)e--;
+  if(e<0)return Promise.reject(Error('zip'));
+  for(var i=0,p=v.getUint32(e+16,true),n=v.getUint16(e+10,true);i<n;i++){
+    var len=v.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,len));
+    if(name=='word/document.xml'){var o=v.getUint32(p+42,true),start=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true),data=buf.slice(start,start+v.getUint32(p+20,true));
+      var out=v.getUint16(p+10,true)?new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():Promise.resolve(new TextDecoder().decode(data));
+      return out.then(function(x){var d=new DOMParser().parseFromString(x,'application/xml');
+        return[].map.call(d.getElementsByTagName('w:p'),function(q){return[].map.call(q.getElementsByTagName('w:t'),function(t){return t.textContent}).join('')}).join('\n')})}
+    p+=46+len+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  return Promise.reject(Error('docx'))}
+function save(n,buf,name){var k=kind(buf);if(!k||!buf.byteLength)return Promise.reject(Error('این قالب پشتیبانی نمی‌شود'));
+  var text=k=='pdf'?Promise.resolve(null):k=='docx'?docx(buf):Promise.resolve(decode(buf));
+  return text.then(function(t){
+    if(t!==null&&/^\s*<(!doctype|html)/i.test(t)){if(!/\.html?$/i.test(name))throw Error('لینک، فایل کتاب نیست');var d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,style').forEach(function(x){x.remove()});t=d.body.textContent}
+    return store('readwrite',function(s){return s.put(k=='pdf'?{kind:k,size:buf.byteLength,buf:buf}:{kind:'text',text:t},n)})}).then(function(){delete docs[n];put('masir_bk_'+book,0);put('masir_bm_'+book,[])})}
+function say(t){var e=$('bkmsg');if(e)e.textContent=t}
+function download(n){var u=source(n);u=prompt('لینک مستقیم فایل:',u);if(!u)return;say('در حال دانلود…');
+  fetch(u.trim()).then(function(r){if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(function(b){return save(n,b,u.split('?')[0])})
+  .then(function(){if(u.trim()!=source(n))put('masir_bk_url_'+n,u.trim());list()}).catch(function(e){console.error(e);say('دانلود نشد. اینترنت و لینک را بررسی کنید.')})}
+function pick(n){var i=document.createElement('input');i.type='file';i.accept='.pdf,.txt,.md,.html,.htm,.docx';
+  i.onchange=function(){var f=i.files[0];if(!f)return;say('در حال افزودن…');f.arrayBuffer().then(function(b){return save(n,b,f.name)}).then(list).catch(function(e){console.error(e);say('فایل باز نشد. قالب‌های مجاز: PDF، TXT، MD، HTML، DOCX')})};i.click()}
+function readText(n){mode='read';var rec=have[n],size=get('masir_bk_fs',18),key='masir_bk_pos_'+n;
+  box.innerHTML=head(BOOKS[book].t,'<button data-b="dark" aria-label="حالت شب">☾</button>')+'<div id="bkpage"><div id="bksheet"><div id="bktx" dir="auto"></div></div></div><div id="bkfoot"><button data-b="small">−</button><span style="flex:1"></span><button data-b="big">+</button></div>';
+  var t=$('bktx'),el=$('bkpage');t.textContent=rec.text;t.style.cssText='white-space:pre-wrap;line-height:2.2;color:#1b231e;overflow-wrap:anywhere;font-size:'+size+'px';
+  el.scrollTop=get(key,0);el.onscroll=function(){put(key,el.scrollTop)}}
 var book,tab='K',page=1,total=0,zoom=1,mode='list',lang=get('masir_bk_lang','ar'),lib,docs={},job=0;
 function file(){return book=='nahj'?'nahj-'+lang:BOOKS[book].f}
 function pdf(n){
   if(!lib)lib=import('./lib/pdf.min.js').then(function(p){p.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';return p});
-  if(!docs[n])docs[n]=lib.then(function(p){return p.getDocument({url:'books/'+n+'.pdf'}).promise}).catch(function(e){delete docs[n];throw e});
+  if(!docs[n])docs[n]=lib.then(function(p){return load(n).then(function(r){return p.getDocument({data:r.buf.slice(0)}).promise})}).catch(function(e){delete docs[n];throw e});
   return docs[n]}
 function head(title,extra){return'<header><button data-b="back" aria-label="بازگشت">→</button><h2>'+title+'</h2>'+(extra||'<span style="width:38px"></span>')+'</header>'}
 function rows(){
@@ -55,12 +97,20 @@ function rows(){
 function row(r){return'<button class="bkrow" data-p="'+r[2]+'"><i>'+fa(r[0])+'</i><span>'+r[1]+'</span><small>ص '+fa(r[2])+'</small></button>'}
 function filter(q){q=en(q.trim());var a=rows();if(q)a=a.filter(function(r){return/^\d+$/.test(q)?String(r[0])==q:r[1].indexOf(q)>-1});
   $('bklist').innerHTML=a.map(row).join('')||'<p style="text-align:center">چیزی پیدا نشد.</p>'}
-function list(){mode='list';job++;var B=BOOKS[book],last=get('masir_bk_'+book,0),marks=get('masir_bm_'+book,[]);
-  box.innerHTML=head(B.t)+(book=='nahj'?'<div id="bkseg">'+[['K','خطبه‌ها'],['N','نامه‌ها'],['H','حکمت‌ها']].map(function(x){return'<button data-t="'+x[0]+'"'+(tab==x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')+
-  '<div id="bkbody"><div class="bkhero"><b>'+B.t+'</b><small>'+B.s+'</small><button data-p="'+(last||B.first)+'">'+(last?'ادامه مطالعه · صفحه '+fa(last):'شروع مطالعه')+'</button></div>'+
-  (marks.length?'<p>نشان‌شده‌ها</p>'+marks.map(function(p){return row(['★','صفحه '+fa(p),p])}).join('')+'<p>فهرست</p>':'')+
-  '<input id="bkq" placeholder="جست‌وجو در فهرست (نام یا شماره)"><div id="bklist"></div></div>';
-  filter('');$('bkq').oninput=function(){filter(this.value)}}
+function list(){mode='list';var my=++job,k=book;Promise.all(slots().map(function(x){return load(x[0]).catch(function(){}).then(function(r){have[x[0]]=r})})).then(function(){if(my==job&&k==book)render()})}
+function render(){var B=BOOKS[book],sl=slots(),pdfs=sl.filter(function(x){return have[x[0]]&&have[x[0]].kind=='pdf'}),
+  orig=pdfs.some(function(x){return have[x[0]].size==SIZE[x[0]]}),first=orig?B.first:1,last=get('masir_bk_'+book,0),marks=get('masir_bm_'+book,[]);
+  if(pdfs.length&&!pdfs.some(function(x){return x[0]==file()}))lang=pdfs[0][0].slice(-2);
+  var cards=sl.map(function(x){var n=x[0],r=have[n];return'<div class="bkrow" style="flex-wrap:wrap"><span>'+x[1]+'<br><small>'+(r?'روی گوشی ذخیره شده':'هنوز اضافه نشده')+'</small></span>'+
+    (r&&r.kind=='text'?'<button class="bkact" data-b="text" data-n="'+n+'">خواندن</button>':'')+
+    '<button class="bkact" data-b="get" data-n="'+n+'">دانلود</button><button class="bkact" data-b="pick" data-n="'+n+'">انتخاب فایل</button>'+
+    (r?'<button class="bkact" data-b="del" data-n="'+n+'">حذف</button>':'')+'</div>'}).join('');
+  box.innerHTML=head(B.t)+(book=='nahj'&&orig?'<div id="bkseg">'+[['K','خطبه‌ها'],['N','نامه‌ها'],['H','حکمت‌ها']].map(function(x){return'<button data-t="'+x[0]+'"'+(tab==x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')+
+  '<div id="bkbody"><div class="bkhero"><b>'+B.t+'</b><small>'+B.s+'</small>'+(pdfs.length?'<button data-p="'+(last||first)+'">'+(last?'ادامه مطالعه · صفحه '+fa(last):'شروع مطالعه')+'</button>':'')+'</div>'+
+  cards+'<p id="bkmsg" style="text-align:center"></p>'+
+  (pdfs.length&&marks.length?'<p>نشان‌شده‌ها</p>'+marks.map(function(p){return row(['★','صفحه '+fa(p),p])}).join(''):'')+
+  (orig?'<input id="bkq" placeholder="جست‌وجو در فهرست (نام یا شماره)"><div id="bklist"></div>':'')+'</div>';
+  if(orig){filter('');$('bkq').oninput=function(){filter(this.value)}}}
 function read(p){mode='read';page=p;zoom=1;
   box.innerHTML=head(BOOKS[book].t,'<button data-b="mark" id="bkm" aria-label="نشان‌گذاری">☆</button><button data-b="dark" aria-label="حالت شب">☾</button>')+
   (book=='nahj'?'<div id="bkseg"><button data-l="ar">متن عربی</button><button data-l="fa">ترجمه‌ی فارسی</button></div>':'')+
@@ -94,7 +144,11 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-book
 box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();var a=b.dataset.b;
   if(b.dataset.p)read(+b.dataset.p);
   else if(b.dataset.t){tab=b.dataset.t;list()}
-  else if(b.dataset.l){lang=b.dataset.l;put('masir_bk_lang',lang);draw()}
+  else if(b.dataset.l){lang=b.dataset.l;load('nahj-'+lang).then(function(r){if(r&&r.kind=='pdf'){put('masir_bk_lang',lang);draw()}else{alert('PDF این بخش هنوز اضافه نشده است.');lang=lang=='ar'?'fa':'ar'}})}
+  else if(a=='get')download(b.dataset.n);else if(a=='pick')pick(b.dataset.n);
+  else if(a=='text')readText(b.dataset.n);
+  else if(a=='del'){if(confirm('این فایل حذف شود؟'))store('readwrite',function(s){return s.delete(b.dataset.n)}).then(function(){delete docs[b.dataset.n];list()})}
+  else if(a=='small'||a=='big'){var z=Math.max(14,Math.min(34,get('masir_bk_fs',18)+(a=='big'?2:-2)));put('masir_bk_fs',z);$('bktx').style.fontSize=z+'px'}
   else if(a=='back')back();else if(a=='next')turn(1);else if(a=='prev')turn(-1);
   else if(a=='in'||a=='out'){zoom=Math.max(1,Math.min(2.5,zoom+(a=='in'?.25:-.25)));draw()}
   else if(a=='dark')box.classList.toggle('dark');

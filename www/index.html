@@ -379,7 +379,7 @@ setTimeout(hide,6000)})();</script>
     <div class="bar"><i id="qbar2" style="width:0%"></i></div>
     <button class="btn" style="margin-top:20px;width:70%" onclick="document.getElementById('readon').click()">ادامه مطالعه</button>
   </div>
-  <div class="tiles" style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px"><div data-go="qmain" role="button" style="cursor:pointer"><b><span class="ms">auto_stories</span></b>قرآن</div><div data-book="nahj" role="button"><b><span class="ms">menu_book</span></b>نهج‌البلاغه</div><div data-book="sahifeh" role="button"><b><span class="ms">history_edu</span></b>صحیفه سجادیه</div><div data-go="dmain" role="button" style="cursor:pointer"><b><span class="ms">volunteer_activism</span></b>دعاها و احادیث</div><div class="bkwide" data-book="doa" role="button"><b><span class="ms">auto_awesome</span></b>پنج دعای مجالس</div></div>
+  <div class="tiles" style="display:grid;grid-template-columns:1fr 1fr;margin-top:8px"><div data-go="qmain" role="button" style="cursor:pointer"><b><span class="ms">auto_stories</span></b>قرآن</div><div data-book="nahj" role="button"><b><span class="ms">menu_book</span></b>نهج‌البلاغه</div><div data-book="sahifeh" role="button"><b><span class="ms">history_edu</span></b>صحیفه سجادیه</div><div data-go="dmain" role="button" style="cursor:pointer"><b><span class="ms">volunteer_activism</span></b>دعاها و احادیث</div></div>
 </section>
 
 <section class="scr" id="qmain" data-t="-1">
@@ -1025,10 +1025,11 @@ html.night #home .pill>span:last-child{color:#8fc7a4}
 <script src="hadith/index.js"></script>
 <script src="hadith.js"></script>
 <script src="theme.js"></script>
+<script src="booksrc.js"></script>
 <script src="books.js"></script>
 <script>
-(function(){var h=document.getElementById('home'),b=h.querySelector('.htg'),K='masir_hfold',off=false;
-try{var o=JSON.parse(localStorage.getItem(K));off=o===true||!!(o&&o.p&&o.d)}catch(e){}
+(function(){var h=document.getElementById('home'),b=h.querySelector('.htg'),K='masir_hfold2',off=true;
+try{var o=JSON.parse(localStorage.getItem(K));if(o!==null)off=o===true}catch(e){}
 function paint(){[b,document.getElementById('fp'),document.getElementById('fd')].forEach(function(x){x.classList.toggle('off',off)});b.setAttribute('aria-expanded',!off);h.classList.toggle('solo',off);setTimeout(function(){if(window.hfit)hfit()},400)}
 b.onclick=function(){off=!off;try{localStorage.setItem(K,JSON.stringify(off))}catch(e){}paint()};
 paint()})();
